@@ -811,6 +811,12 @@ a:hover { color: var(--color-accent-hover); text-decoration: underline; }
   border-radius: var(--radius);
   margin: 1em 0;
 }
+/* A .mp4/.webm file keeps its own shape. */
+.page-body .video-file {
+  aspect-ratio: auto;
+  max-height: 80vh;
+  background: #000;
+}
 .page-body hr {
   border: none;
   border-top: 1px solid var(--color-border);

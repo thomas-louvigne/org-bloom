@@ -364,6 +364,26 @@ class TestYouTubeVideos:
         assert result.startswith("- <iframe ")
         assert "@@" not in result
 
+    @pytest.mark.parametrize("text", [
+        "[[video {url}]]",
+        "[[youtube {url}]]",
+        "[[Video  {url} ]]",
+    ])
+    def test_bracketed_macro(self, resolver, text):
+        result, _ = resolver.preprocess_org("- " + text.format(url=self.URL))
+        assert result.startswith("- @@html:<iframe ")
+        assert f'src="{self.EMBED}"' in result
+        assert resolver.broken_links == []
+
+    def test_bracketed_macro_keeps_start_and_drops_playlist(self, resolver):
+        url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1&t=30"
+        result, _ = resolver.preprocess_md(f"[[video {url}]]")
+        assert f'src="{self.EMBED}?start=30"' in result
+
+    def test_bracketed_non_youtube_macro_becomes_a_link(self, resolver):
+        result, _ = resolver.preprocess_org("[[video https://example.com/talk]]")
+        assert result == "[[https://example.com/talk]]"
+
     def test_bare_link_in_org(self, resolver):
         result, _ = resolver.preprocess_org(f"[[{self.URL}]]")
         assert result == f"@@html:{result[len('@@html:'):-2]}@@"
@@ -378,14 +398,63 @@ class TestYouTubeVideos:
         assert result == "[[https://example.com/page]]"
 
     def test_non_youtube_macro_becomes_a_link(self, resolver):
-        result, _ = resolver.preprocess_md("{{video https://vimeo.com/123}}")
-        assert result == "<https://vimeo.com/123>"
-        result, _ = resolver.preprocess_org("{{video https://vimeo.com/123}}")
-        assert result == "[[https://vimeo.com/123]]"
+        result, _ = resolver.preprocess_md("{{video https://example.com/talk}}")
+        assert result == "<https://example.com/talk>"
+        result, _ = resolver.preprocess_org("{{video https://example.com/talk}}")
+        assert result == "[[https://example.com/talk]]"
 
     def test_no_broken_link_reported(self, resolver):
         resolver.preprocess_org(f"{{{{video {self.URL}}}}} [[{self.URL}]]")
         assert resolver.broken_links == []
+
+
+class TestOtherVideos:
+    @pytest.mark.parametrize("url, src", [
+        ("https://vimeo.com/76979871", "https://player.vimeo.com/video/76979871?dnt=1"),
+        ("https://www.dailymotion.com/video/x8abc12", "https://www.dailymotion.com/embed/video/x8abc12"),
+        ("https://framatube.org/w/9c9de5e8-0a1e-484a-b099-e80766180a6d",
+         "https://framatube.org/videos/embed/9c9de5e8-0a1e-484a-b099-e80766180a6d"),
+        ("https://cdn.example.com/talk.webm", "https://cdn.example.com/talk.webm"),
+    ])
+    def test_bare_link_and_macro(self, resolver, url, src):
+        for text in (f"[[{url}]]", f"{{{{video {url}}}}}", f"[[video {url}]]"):
+            result, _ = resolver.preprocess_org(text)
+            assert f'src="{src}"' in result, text
+        assert resolver.broken_links == []
+
+    def test_twitch_plays_on_the_site_domain(self):
+        resolver = LinkResolver([], "home", site_host="notes.example.org")
+        result, _ = resolver.preprocess_md("[[https://www.twitch.tv/videos/123456]]")
+        assert "parent=notes.example.org&amp;parent=localhost&amp;parent=127.0.0.1" in result
+
+    def test_labeled_link_stays_a_link(self, resolver):
+        result, _ = resolver.preprocess_org("[[https://vimeo.com/76979871][the talk]]")
+        assert result == "[[https://vimeo.com/76979871][the talk]]"
+
+    @pytest.mark.parametrize("text", [
+        "[[file:clip.mp4]]",
+        "[[../assets/clip.mp4]]",
+        "{{video ../assets/clip.mp4}}",
+        "[[video ../assets/clip.mp4]]",
+    ])
+    def test_local_file_in_org(self, resolver, text):
+        result, assets = resolver.preprocess_org(text)
+        assert result == '@@html:<video class="video-embed video-file" src="assets/clip.mp4" controls preload="metadata"><a href="assets/clip.mp4">clip.mp4</a></video>@@'
+        assert assets == ["assets/clip.mp4"]
+
+    @pytest.mark.parametrize("text", [
+        "![clip.webm](../assets/clip.webm)",
+        "[[assets/clip.webm]]",
+    ])
+    def test_local_file_in_md(self, resolver, text):
+        result, assets = resolver.preprocess_md(text)
+        assert result.startswith('<video class="video-embed video-file" src="assets/clip.webm"')
+        assert assets == ["assets/clip.webm"]
+
+    def test_labeled_local_file_stays_a_link(self, resolver):
+        result, assets = resolver.preprocess_org("[[file:clip.mp4][the clip]]")
+        assert result == "[[file:assets/clip.mp4][the clip]]"
+        assert assets == ["assets/clip.mp4"]
 
 
 class TestLogseqBlocks:

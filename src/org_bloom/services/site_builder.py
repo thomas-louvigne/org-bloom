@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from ..domain.page import Page, SiteConfig
 from ..domain.paths import slugify, static_site_folders
@@ -68,6 +69,7 @@ class SiteBuilder:
                 for folder in static_site_folders(source_dir / external_dir)
             ],
             html_links=config.external_deps,
+            site_host=urlsplit(config.base_url).hostname or "",
         )
         # Each page's pandoc conversion is an independent subprocess call, so
         # threads give a near-linear speedup (the GIL is released while waiting

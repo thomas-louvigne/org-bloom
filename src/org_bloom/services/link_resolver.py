@@ -8,7 +8,7 @@ from pathlib import Path
 from ..domain.blocks import UUID
 from ..domain.org_syntax import pandoc_anchor, place_anchor
 from ..domain.page import Page, PageFormat
-from ..domain.video import youtube_embed
+from ..domain.video import is_video_file, video_embed, video_file_player
 from .embeds import expand_embeds
 from .page_syntax import SYNTAXES, URL_PREFIXES, Syntax
 from .site_index import SiteIndex
@@ -47,10 +47,18 @@ _HASHTAG_COMPOUND = re.compile(r"#\[\[([^\]]+)\]\]")
 # and labels already inside generated links (preceded by [ in org ][#tag] or md [#tag]).
 _HASHTAG_SIMPLE = re.compile(r"(?<![a-zA-Z0-9_\[])#([^\W\d_][\w-]*)")
 _KEYWORD_LINE = re.compile(r"[ \t]*#\+\w+:")
-# Logseq's video macros: {{video URL}}, {{youtube URL}}.
-_VIDEO_MACRO = re.compile(r"\{\{(?:video|youtube)[ \t]+([^}\s]+)[ \t]*\}\}", re.IGNORECASE)
-# An unlabeled link to a URL, a video if it points to YouTube (Orgamnesia).
+# Logseq's video macros: {{video URL}}, {{youtube URL}}; also written between
+# brackets, [[video URL]], [[youtube URL]].
+_VIDEO_MACRO = re.compile(
+    r"\{\{(?:video|youtube)[ \t]+([^}\s]+)[ \t]*\}\}"
+    r"|\[\[(?:video|youtube)[ \t]+([^\]\s]+)[ \t]*\]\]",
+    re.IGNORECASE,
+)
+# An unlabeled link to a URL, a video if it points to one (Orgamnesia).
 _BARE_URL_LINK = re.compile(r"\[\[(https?://[^\]\s]+)\]\]")
+# A video file shown as an image, as Logseq writes an uploaded video:
+# ![clip.mp4](../assets/clip.mp4).
+_MD_VIDEO_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+\.(?:mp4|webm))\)", re.IGNORECASE)
 
 
 def _org_anchor(page: Page | None, search: str) -> str:
@@ -73,6 +81,7 @@ class LinkResolver:
         root: Path | None = None,
         static_dirs: list[Path] | None = None,
         html_links: bool = True,
+        site_host: str = "",
     ) -> None:
         self.index = SiteIndex(pages, home_slug)
         # Project root: relative file links are looked up from the linking page
@@ -83,6 +92,9 @@ class LinkResolver:
         self.static_dirs = static_dirs or []
         # False: every link to a hand-made HTML page leads to 404.html.
         self.html_links = html_links
+        # Twitch plays only on the domains it is told: the site's, and the
+        # local ones a preview is served from.
+        self.twitch_parents = tuple(dict.fromkeys(h for h in (site_host, "localhost", "127.0.0.1") if h))
         # (source_page_title, target) pairs for links that resolve to no known page.
         self.broken_links: list[tuple[str, str]] = []
         # (source_page_title, target) pairs for HTML pages sent to 404.html.
@@ -125,6 +137,8 @@ class _PageRewrite:
         # Videos first: their URL must not become a plain link below.
         content = _VIDEO_MACRO.sub(self._video_macro, content)
         content = _BARE_URL_LINK.sub(self._video_link, content)
+        if not syntax.org_links:
+            content = _MD_VIDEO_IMAGE.sub(lambda m: self._local_video(m.group(1)), content)
         content = _ASSET_REL.sub(lambda m: self._asset(f"assets/{m.group(1)}", m.group(2)), content)
         # _LABELED_LINK first: [[page][label]] — must precede _HASHTAG_COMPOUND so
         # the resulting link is never re-processed by later patterns.
@@ -246,6 +260,8 @@ class _PageRewrite:
 
     def _asset(self, path: str, label: str | None) -> str:
         self.assets.append(path)
+        if label is None and is_video_file(path):
+            return self._syntax.raw_html(video_file_player(path))
         return self._syntax.asset(path, label)
 
     def _linked_file(self, target: str) -> str:
@@ -271,16 +287,28 @@ class _PageRewrite:
 
     # ── Videos ───────────────────────────────────────────────────────────────
 
+    def _video(self, url: str) -> str | None:
+        embed = video_embed(url, self._resolver.twitch_parents)
+        return None if embed is None else self._syntax.raw_html(embed)
+
     def _video_macro(self, m: re.Match) -> str:
-        embed = youtube_embed(m.group(1))
-        if embed is not None:
-            return self._syntax.raw_html(embed)
-        # Not a YouTube video: at least a link to it.
-        return self._syntax.bare_external(m.group(1)) if m.group(1).startswith(("http://", "https://")) else m.group(0)
+        url = m.group(1) or m.group(2)
+        if (embed := self._video(url)) is not None:
+            return embed
+        if url.startswith(("http://", "https://")):
+            return self._syntax.bare_external(url)  # unknown site: at least a link
+        if is_video_file(url):
+            return self._local_video(url)
+        return m.group(0)
 
     def _video_link(self, m: re.Match) -> str:
-        embed = youtube_embed(m.group(1))
-        return m.group(0) if embed is None else self._syntax.raw_html(embed)
+        return self._video(m.group(1)) or m.group(0)
+
+    def _local_video(self, target: str) -> str:
+        """A .mp4/.webm file of the project, copied into the site."""
+        if target.startswith(URL_PREFIXES):
+            return self._video(target) or target
+        return self._asset(self._linked_file(target.removeprefix("file:")), None)
 
     # ── Logseq block refs ────────────────────────────────────────────────────
 

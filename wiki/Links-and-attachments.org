@@ -71,18 +71,35 @@ org-bloom follows all of these links (see the table at the top). =#+INCLUDE:= is
 
 org-roam links by ID: =[[id:2f0c…][Label]]= leads to the page whose file-level =:PROPERTIES:= drawer has that =:ID:=, or to the headline whose drawer has it. An ID that matches no published page is reported by =--check-links= and its label shown as plain text.
 
-* YouTube videos
+* Videos
 
-A YouTube video is shown in the page, with its player, when it is written:
+A video is shown in the page, with its player, when it is written:
 
-- Logseq style: ={{video https://www.youtube.com/watch?v=…}}= (or ={{youtube …}}=)
+- Logseq style: ={{video https://www.youtube.com/watch?v=…}}= (or ={{youtube …}}=), also written between brackets: =[[video https://…]]=, =[[youtube https://…]]=
 - Orgamnesia style: a bare link, =[[https://youtu.be/…]]=
 
-A link with a label, =[[https://youtu.be/…][the talk]]=, stays a link. =youtube.com/watch=, =youtu.be=, =/shorts/=, =/live/= and =/embed/= addresses work, and so does a start time (=?t=90=, =&t=1m30s=): the video starts there.
+A link with a label, =[[https://youtu.be/…][the talk]]=, stays a link. A video on another site becomes a plain link to it.
 
-The player is as wide as the text column. It comes from =youtube-nocookie.com=, YouTube's privacy-enhanced mode: no YouTube cookie is set until the reader presses play.
+| Site        | Addresses                                                                              | Start time       |
+|-------------+----------------------------------------------------------------------------------------+------------------|
+| YouTube     | =youtube.com/watch?v==, =youtu.be/=, =/shorts/=, =/live/=, =/embed/=                    | =?t=90=, =&t=1m30s= |
+| Vimeo       | =vimeo.com/ID=, =vimeo.com/ID/HASH= (unlisted), =/channels/…=, =/showcase/…=, =player.vimeo.com= | =#t=1m30s=       |
+| Dailymotion | =dailymotion.com/video/ID=, =dai.ly/ID=                                                | =?start=90=      |
+| Twitch      | a past broadcast =twitch.tv/videos/ID=, a clip =twitch.tv/…/clip/…= or =clips.twitch.tv/…= | =?t=1h2m3s=      |
+| Framatube   | =framatube.org/w/ID=, =/videos/watch/ID=, a playlist =/w/p/ID=                         | =?start=1m30s=   |
 
-={{video …}}= with an address that is not YouTube (Vimeo…) becomes a plain link to it.
+The player is as wide as the text column. YouTube's comes from =youtube-nocookie.com= (no YouTube cookie until the reader presses play), Vimeo's has /do not track/ on.
+
+A Twitch channel's page (=twitch.tv/name=) stays a link. Twitch plays only on the sites it is told about: the domain of =base_url= (see the configuration) and =localhost=. Without =base_url=, a Twitch video plays only in a local preview.
+
+** Video files
+
+A =.mp4= or =.webm= file plays in the browser's own player, as wide as the text column:
+
+- in the project: =[[file:clip.mp4]]=, =[[../assets/clip.mp4]]=, ={{video ../assets/clip.mp4}}=, and in Markdown =![clip.mp4](../assets/clip.mp4)= (how Logseq inserts an uploaded video). The file is copied into the site, like any attachment.
+- online: =[[https://example.com/clip.webm]]=.
+
+With a label, =[[file:clip.mp4][the clip]]= stays a download link.
 
 * Images and attachments
 
