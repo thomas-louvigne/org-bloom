@@ -1,7 +1,9 @@
 import json
 import re
 import shutil
+from html import unescape
 from pathlib import Path
+from urllib.parse import quote, urlsplit
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
@@ -13,6 +15,25 @@ from .themes import DEFAULT_THEME_CSS
 
 _TEMPLATES_DIR = Path(__file__).parent.parent / "templates"
 _STATIC_DIR = Path(__file__).parent.parent / "static"
+_IMG_SRC = re.compile(r'<img\b[^>]*?\bsrc="([^"]+)"', re.IGNORECASE)
+# Formats social networks render in link previews (no SVG).
+_SHAREABLE_IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+
+
+def og_image(html: str, config: SiteConfig) -> str:
+    """Absolute URL of the image shown when a page is shared: its first
+    PNG/JPEG/GIF/WebP image, else [site] og_image, else the logo. Empty
+    without base_url, since social networks only follow absolute URLs."""
+    page_images = (unescape(src) for src in _IMG_SRC.findall(html or ""))
+    src = next(
+        (s for s in page_images if Path(urlsplit(s).path).suffix.lower() in _SHAREABLE_IMAGES),
+        config.og_image or config.logo,
+    )
+    if not src or src.startswith(("http://", "https://")):
+        return src
+    if not config.base_url:
+        return ""
+    return f"{config.base_url.rstrip('/')}/{quote(src.lstrip('/'))}"
 
 
 class StaticWriter(SiteWriter):
@@ -29,6 +50,7 @@ class StaticWriter(SiteWriter):
         )
         self._env.filters["human_date"] = human_date
         self._env.filters["tag_href"] = tag_href
+        self._env.globals["og_image"] = og_image
 
     def _page_url(self, page: Page, config: SiteConfig) -> str:
         return "index.html" if page.slug == config.home_slug else page.output_filename
@@ -100,6 +122,20 @@ class StaticWriter(SiteWriter):
             if folder.resolve() != self._output_dir.resolve():
                 self._copy_folder(folder)
 
+    def copy_landing(self, folder: Path) -> None:
+        """Merge `folder` into the site root (its index.html becomes the home
+        page), without hidden files. Refuses to overwrite a generated file."""
+        if not (folder / "index.html").is_file():
+            raise ValueError(f"landing_page has no index.html: {folder}")
+        files = [
+            f.relative_to(folder) for f in folder.rglob("*")
+            if f.is_file() and not any(part.startswith(".") for part in f.relative_to(folder).parts)
+        ]
+        clashes = sorted(str(rel) for rel in files if (self._output_dir / rel).exists())
+        if clashes:
+            raise ValueError(f"landing_page files clash with generated site files: {', '.join(clashes)}")
+        shutil.copytree(folder, self._output_dir, ignore=shutil.ignore_patterns(".*"), dirs_exist_ok=True)
+
     def _copy_folder(self, folder: Path) -> None:
         """Copy `folder` as /<its name>/, without hidden files (.git, .DS_Store…)."""
         dest = self._output_dir / folder.name
@@ -111,6 +147,8 @@ class StaticWriter(SiteWriter):
         if not config.base_url:
             return
         entries = []
+        if config.landing_page:
+            entries.append({"filename": "index.html", "date": None, "changefreq": "weekly", "priority": "1.0"})
         for page in pages:
             is_home = page.slug == config.home_slug
             entries.append({

@@ -1,6 +1,8 @@
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="site-header__title" href="index.html">{{ config.title }}</a>
+    <a class="site-header__title" href="index.html">{% if config.logo %}<img class="site-header__logo" src="{{ config.logo }}" alt="">{% endif %}{{ config.title }}</a>
+    {#- Revealed by main.js only for themes declaring `--theme-toggle: 1` (they style [data-theme]). -#}
+    <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
 <button class="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="site-nav">
       <span class="menu-toggle__bar"></span>
       <span class="menu-toggle__bar"></span>

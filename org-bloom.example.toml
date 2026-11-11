@@ -31,6 +31,22 @@ lang        = "en"   # HTML lang attribute — used in <html lang="..."> and SEO
 # Home page slug. Auto-read from config.edn :default-home if absent.
 home_page = "home"
 
+# Hand-made landing page served as the site's index.html: a folder with an
+# index.html at its top, merged into the site root (hidden files left out).
+# The home_page note then lives at <slug>.html. The build stops if a landing
+# file has the same path as a generated one (404.html, js/main.js…).
+# landing_page = "../my-landing"
+
+# Image shown before the title in the header, also the favicon. A path in
+# the built site (e.g. an image of the landing page or of the assets folder).
+# logo = "assets/logo.svg"
+
+# Image of a shared link (og:image) for pages without an image of their own;
+# a page uses its first PNG/JPEG/GIF/WebP image. Defaults to `logo`, but
+# social networks ignore SVG: give a PNG or JPEG here (1200×630 is ideal).
+# Needs base_url.
+# og_image = "assets/share.png"
+
 # Publish all pages without requiring #+PUBLIC: true; pages with
 # #+PUBLIC: false or #+FILETAGS: :noexport: still stay private.
 # Default: false for a Logseq graph (auto-read from config.edn

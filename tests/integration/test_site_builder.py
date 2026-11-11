@@ -225,6 +225,49 @@ class TestSiteBuilder:
         assert not (output_dir / "city-map" / ".git").exists()
         assert not (output_dir / "src").exists()
 
+    def test_landing_page_replaces_the_home_page(self, source_dir, output_dir, tmp_path):
+        landing = tmp_path / "landing"
+        (landing / "css").mkdir(parents=True)
+        (landing / "index.html").write_text("<p>landing</p>", encoding="utf-8")
+        (landing / "css" / "style.css").write_text("", encoding="utf-8")
+        (landing / ".git").mkdir()
+
+        config = SiteConfig(title="Mon Site", home_slug="accueil", landing_page=str(landing))
+        build(source_dir, output_dir, config)
+
+        assert (output_dir / "index.html").read_text(encoding="utf-8") == "<p>landing</p>"
+        assert (output_dir / "css" / "style.css").exists()
+        assert not (output_dir / ".git").exists()
+        assert "Bienvenue" in (output_dir / "accueil.html").read_text(encoding="utf-8")
+
+    def test_logo_in_header_and_as_favicon(self, source_dir, output_dir):
+        build(source_dir, output_dir, SiteConfig(title="Mon Site", home_slug="accueil", logo="assets/logo.svg"))
+
+        html = (output_dir / "dragons.html").read_text(encoding="utf-8")
+        assert '<img class="site-header__logo" src="assets/logo.svg" alt="">' in html
+        assert '<link rel="icon" href="assets/logo.svg">' in html
+        assert "fonts.googleapis.com" not in html
+
+    def test_og_image_is_the_page_image_else_the_site_image(self, source_dir, output_dir):
+        config = SiteConfig(title="Mon Site", home_slug="accueil", base_url="https://ex.fr", og_image="share.png")
+        build(source_dir, output_dir, config)
+
+        accueil = (output_dir / "index.html").read_text(encoding="utf-8")
+        dragons = (output_dir / "dragons.html").read_text(encoding="utf-8")
+        assert '<meta property="og:image" content="https://ex.fr/assets/hero.png">' in accueil
+        assert '<meta property="og:image" content="https://ex.fr/share.png">' in dragons
+        assert 'content="summary_large_image"' in dragons
+
+    def test_landing_page_refuses_to_overwrite_site_files(self, source_dir, output_dir, tmp_path):
+        landing = tmp_path / "landing"
+        landing.mkdir()
+        (landing / "index.html").write_text("<p>landing</p>", encoding="utf-8")
+        (landing / "404.html").write_text("", encoding="utf-8")
+
+        config = SiteConfig(title="Mon Site", home_slug="accueil", landing_page=str(landing))
+        with pytest.raises(ValueError, match="404.html"):
+            build(source_dir, output_dir, config)
+
     def test_external_static_dir_skips_hidden_folders(self, source_dir, output_dir, tmp_path):
         external = tmp_path / "external"
         (external / "carte" / ".git").mkdir(parents=True)

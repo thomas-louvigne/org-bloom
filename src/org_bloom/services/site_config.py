@@ -67,6 +67,9 @@ def build_site_config(
         external_static_dirs=[
             entry["path"] for entry in toml.get("external_static_dirs", []) if entry.get("path")
         ],
+        landing_page=site.get("landing_page", ""),
+        logo=site.get("logo", ""),
+        og_image=site.get("og_image", ""),
         share=share,
         share_layout=share_layout,
     )

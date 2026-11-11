@@ -50,6 +50,9 @@ class SiteWriter(ABC):
     def copy_static_folders(self, folders: list[Path]) -> None:
         ...
 
+    def copy_landing(self, folder: Path) -> None:
+        ...
+
     @abstractmethod
     def write_rss(self, journal_pages: list[Page], config: SiteConfig) -> None:
         ...

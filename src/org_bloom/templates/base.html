@@ -20,15 +20,18 @@
   {% if _page_desc %}<meta property="og:description" content="{{ _page_desc }}">{% endif %}
   {% if _page_url %}<meta property="og:url" content="{{ _page_url }}">{% endif %}
   {% if config.base_url %}<meta property="og:site_name" content="{{ config.title }}">{% endif %}
+  {%- set _og_image = og_image(page.html_content if page is defined else "", config) %}
+  {% if _og_image %}<meta property="og:image" content="{{ _og_image }}">{% endif %}
 
   {# Twitter Card #}
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="{{ 'summary_large_image' if _og_image else 'summary' }}">
   <meta name="twitter:title" content="{{ _page_title }}">
   {% if _page_desc %}<meta name="twitter:description" content="{{ _page_desc }}">{% endif %}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  {% if config.logo %}<link rel="icon" href="{{ config.logo }}">{% endif %}
+  {#- Day/night choice saved by the header switch, applied before the CSS to avoid a flash. -#}
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  {#- Each theme loads its own fonts (@import at its top). -#}
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="print.css" media="print">
   {% if config.rss %}

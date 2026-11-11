@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
 /* ── Variables ──────────────────────────────────────────── */
 :root {
   --color-bg: #111113;
@@ -744,3 +746,6 @@ a.tag:hover { color: var(--color-accent); border-color: var(--color-accent); }
 .tag-index__heading { font-size: 1rem; margin-top: 1.5rem; }
 .tag-index__list { padding-left: 1.25rem; }
 .tag-index__page { color: var(--color-text-muted); font-size: 0.875rem; }
+
+/* Header logo ([site] logo): sits inline before the title. */
+.site-header__logo { display: inline-block; width: 1.5em; height: 1.5em; margin-right: 0.4em; vertical-align: middle; }

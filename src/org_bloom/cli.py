@@ -243,6 +243,8 @@ def _resolve_theme(theme: str | None, input_dir: Path) -> Path | None:
 def _echo_build_summary(config: SiteConfig, journal_count: int, input_dir: Path) -> None:
     if config.enable_journals:
         click.echo(f"  {journal_count} journal entry(ies) found")
+    if config.landing_page:
+        click.echo(f"  Landing page at the site root: {config.landing_page}")
     if config.hidden:
         click.echo(f"  {len(config.hidden)} hidden path(s): {config.hidden}")
     if not config.external_deps:

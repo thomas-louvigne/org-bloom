@@ -1,3 +1,4 @@
+import dataclasses
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -37,6 +38,9 @@ class SiteBuilder:
         if not pages:
             raise ValueError("No public pages found in the project directory.")
         journal_pages = list(self._reader.find_journals()) if config.enable_journals else []
+        if config.landing_page:
+            # The landing owns index.html: no note is the home, links to it get <slug>.html.
+            config = dataclasses.replace(config, home_slug="")
 
         self.broken_links = []
         self.missing_files = []
@@ -101,7 +105,7 @@ class SiteBuilder:
         writer.write_static_files()
         writer.write_404(config)
 
-        home = _find_home(pages, config.home_slug)
+        home = None if config.landing_page else _find_home(pages, config.home_slug)
         for page in pages:
             writer.write_page(page, config, is_home=(page is home))
 
@@ -124,6 +128,10 @@ class SiteBuilder:
         writer.write_sitemap(pages, journal_pages, config)
         writer.write_robots(config)
         writer.write_search_index(pages, journal_pages, config)
+
+        if config.landing_page:
+            # Last, so a clash with any generated file is caught.
+            writer.copy_landing(source_dir / config.landing_page)
 
 
 def _find_home(pages: list[Page], home_slug: str) -> Page:

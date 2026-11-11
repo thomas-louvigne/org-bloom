@@ -43,6 +43,14 @@ path = "../assets/city-map"   # → city-map/index.html
 
 Link them like any file: =[[file:plan/index.html][Voir le plan]]=.
 
+- *Landing page* — a hand-made folder can replace the home page: =landing_page= under =[site]= merges it into the site root, so its =index.html= is the site's. The =home_page= note keeps its own =<slug>.html=, and "Home" links lead to the landing. The build stops if a landing file has the same path as a generated one.
+
+#+BEGIN_SRC toml
+[site]
+home_page    = "Accueil"           # → accueil.html
+landing_page = "../my-landing"     # → index.html
+#+END_SRC
+
 ** Building without them
 
 A mini-site may live on one computer only (a heavy 3D map, a folder that is not synced…). When a linked HTML page is not found, the link leads to the site's =404.html= instead, and the build lists it:

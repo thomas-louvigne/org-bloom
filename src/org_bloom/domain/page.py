@@ -80,6 +80,13 @@ class SiteConfig:
     lang: str = "en"
     tree_view: bool = True
     external_static_dirs: list[str] = field(default_factory=list)
+    # Hand-made folder (index.html at its top) served at the site root as the
+    # home page; the home_page note then keeps its own <slug>.html.
+    landing_page: str = ""
+    # Image shown before the title in the header, also used as the favicon.
+    logo: str = ""
+    # Shared-link image for pages without one of their own (falls back to logo).
+    og_image: str = ""
     # False: build without the hand-made web folders (external_static_dirs and
     # pages/ subfolders holding HTML); links to them lead to 404.html.
     external_deps: bool = True

@@ -303,6 +303,41 @@
 (function () {
   "use strict";
 
+  // Day/night switch, only for themes that declare `--theme-toggle: 1` on
+  // :root (they restyle under [data-theme]). The choice is saved under the
+  // "theme" key, shared with any hand-made page of the same site.
+  const btn = document.querySelector("[data-theme-toggle]");
+  const root = document.documentElement;
+  if (!btn || !getComputedStyle(root).getPropertyValue("--theme-toggle").trim()) return;
+
+  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  const isDark = function () {
+    return root.dataset.theme ? root.dataset.theme === "dark" : system.matches;
+  };
+  // Icon + label, so a theme can hide the label on narrow screens.
+  const icon = document.createElement("span");
+  const label = document.createElement("span");
+  icon.className = "theme-toggle__icon";
+  icon.setAttribute("aria-hidden", "true");
+  label.className = "theme-toggle__label";
+  btn.append(icon, label);
+  const sync = function () {
+    icon.textContent = isDark() ? "☀︎" : "☾";
+    label.textContent = isDark() ? "Passer en clair" : "Passer en sombre";
+  };
+  btn.addEventListener("click", function () {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) { /* private mode */ }
+    sync();
+  });
+  if (system.addEventListener) system.addEventListener("change", sync);
+  sync();
+  btn.hidden = false;
+})();
+
+(function () {
+  "use strict";
+
   // Folded tree-view branches would otherwise be missing from the printout:
   // open them for the print, then fold them back.
   let reopened = [];
