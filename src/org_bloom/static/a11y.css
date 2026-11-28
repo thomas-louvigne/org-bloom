@@ -1,0 +1,53 @@
+/* Theme-independent accessibility helpers, loaded before the theme (which
+ * may restyle any of them). */
+
+/* "Aller au contenu" link: off screen until it gets the keyboard focus. */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  color: #000;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+/* main is focused by the skip link only to move the reading position. */
+#contenu:focus { outline: none; }
+
+/* Read by screen readers, invisible on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Dyslexia-friendly font, switched on by the header button (themes that
+ * declare `--font-toggle: 1`). OpenDyslexic, SIL Open Font License:
+ * fonts/OpenDyslexic-OFL.txt. Code keeps its monospace font. */
+@font-face {
+  font-family: "OpenDyslexic";
+  src: url("fonts/OpenDyslexic-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenDyslexic";
+  src: url("fonts/OpenDyslexic-Bold.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+}
+:root[data-font="dyslexic"] body,
+:root[data-font="dyslexic"] body :not(code, kbd, samp, pre, pre *) {
+  font-family: "OpenDyslexic", sans-serif !important;
+  /* The font is already wide; capitals and theme tracking make words harder to read. */
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  text-transform: none !important;
+}
+:root[data-font="dyslexic"] body { line-height: 1.8; overflow-wrap: break-word; }

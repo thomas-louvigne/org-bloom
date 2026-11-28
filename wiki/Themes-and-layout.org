@@ -11,6 +11,19 @@ theme = "nord"            # or "path/to/my-theme.css"
 
 or =--theme NAME_OR_PATH= on the command line.
 
+** Header switches and accessibility
+
+Every page has an "Aller au contenu" skip link. A theme can show two header buttons by declaring them on =:root=:
+
+#+BEGIN_SRC css
+:root {
+  --theme-toggle: 1;  /* day/night: the theme restyles under [data-theme="dark"|"light"] */
+  --font-toggle: 1;   /* dyslexia-friendly font (OpenDyslexic, bundled) */
+}
+#+END_SRC
+
+Both choices are remembered by the browser. The skip link, the font and =.visually-hidden= live in =a11y.css=, loaded before the theme, which can restyle them.
+
 * Tree view
 
 The optional *tree view* (=tree_view = true=, shown on =default= and =nord= above) draws guide lines between nested bullets and makes every branch foldable; turn it off for classic bullets (=dark= above).

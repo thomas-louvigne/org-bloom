@@ -82,6 +82,16 @@ class TestSiteBuilder:
         html = (output_dir / "dragons.html").read_text(encoding="utf-8")
         assert '<link rel="stylesheet" href="print.css" media="print">' in html
 
+    def test_accessibility_helpers_and_dyslexia_font(self, source_dir, output_dir, config):
+        build(source_dir, output_dir, config)
+        assert (output_dir / "a11y.css").exists()
+        assert (output_dir / "fonts" / "OpenDyslexic-Regular.woff2").exists()
+        html = (output_dir / "dragons.html").read_text(encoding="utf-8")
+        assert '<link rel="stylesheet" href="a11y.css">' in html
+        assert '<a class="skip-link" href="#contenu">' in html
+        assert 'id="contenu"' in html
+        assert "data-font-toggle" in html
+
     def test_print_footer_has_site_title_and_address(self, source_dir, output_dir):
         config = SiteConfig(title="Mon Site", home_slug="accueil", base_url="https://exemple.fr")
         build(source_dir, output_dir, config)

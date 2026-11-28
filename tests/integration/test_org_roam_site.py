@@ -66,7 +66,7 @@ def test_property_drawers_are_not_shown(site):
 def test_noexport_note_stays_private(site):
     out, output = site
     assert not (out / "journal-intime.html").exists()
-    everything = "".join(p.read_text(encoding="utf-8") for p in out.rglob("*") if p.is_file())
+    everything = "".join(p.read_text(encoding="utf-8") for p in out.rglob("*") if p.is_file() and p.suffix != ".woff2")
     assert "Rien à voir ici" not in everything
     # The id: link to it keeps its label as plain text and is reported.
     assert "<a" not in _read(site, "index.html").split("Journal intime")[0].rsplit("<li>", 1)[1]

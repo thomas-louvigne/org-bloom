@@ -29,8 +29,9 @@
   {% if _page_desc %}<meta name="twitter:description" content="{{ _page_desc }}">{% endif %}
 
   {% if config.logo %}<link rel="icon" href="{{ config.logo }}">{% endif %}
-  {#- Day/night choice saved by the header switch, applied before the CSS to avoid a flash. -#}
-  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  {#- Day/night and font choices saved by the header switches, applied before the CSS to avoid a flash. -#}
+  <script>try{var d=document.documentElement,t=localStorage.getItem("theme"),f=localStorage.getItem("font");if(t)d.dataset.theme=t;if(f)d.dataset.font=f}catch(e){}</script>
+  <link rel="stylesheet" href="a11y.css">
   {#- Each theme loads its own fonts (@import at its top). -#}
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="print.css" media="print">
@@ -39,10 +40,11 @@
   {% endif %}
 </head>
 <body class="{{ 'tree-view' if config.tree_view }}">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
   {% include 'partials/header.html' %}
   <div class="layout">
     {% include 'partials/menu.html' %}
-    <main class="content">
+    <main class="content" id="contenu" tabindex="-1">
       {% block content %}{% endblock %}
       {#- Paper-only credit line: hidden on screen, shown by print.css -#}
       <footer class="print-footer" hidden>

@@ -2,8 +2,10 @@
   <div class="site-header__inner">
     <a class="site-header__title" href="index.html">{% if config.logo %}<img class="site-header__logo" src="{{ config.logo }}" alt="">{% endif %}{{ config.title }}</a>
     {#- Revealed by main.js only for themes declaring `--theme-toggle: 1` (they style [data-theme]). -#}
+    {#- Same, for themes declaring `--font-toggle: 1`: switches to the dyslexia-friendly font (a11y.css). -#}
+    <button class="font-toggle" type="button" data-font-toggle aria-pressed="false" hidden><span class="font-toggle__icon" aria-hidden="true">Aa</span><span class="font-toggle__label">Police dyslexie</span></button>
     <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
-<button class="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="site-nav">
+    <button class="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="site-nav">
       <span class="menu-toggle__bar"></span>
       <span class="menu-toggle__bar"></span>
       <span class="menu-toggle__bar"></span>

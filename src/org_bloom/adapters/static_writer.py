@@ -190,6 +190,8 @@ class StaticWriter(SiteWriter):
         # Theme-independent, so printing gets the same menu-free layout
         # whatever theme (built-in or custom) the site uses.
         shutil.copy2(_STATIC_DIR / "print.css", self._output_dir / "print.css")
+        shutil.copy2(_STATIC_DIR / "a11y.css", self._output_dir / "a11y.css")
+        shutil.copytree(_STATIC_DIR / "fonts", self._output_dir / "fonts", dirs_exist_ok=True)
 
         for js_name in ("main.js", "fuse.min.js"):
             js_src = _STATIC_DIR / "js" / js_name

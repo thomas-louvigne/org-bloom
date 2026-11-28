@@ -19,19 +19,22 @@
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) {
         toggle.setAttribute("aria-expanded", "false");
         nav.classList.remove("is-open");
+        toggle.focus();
       }
     });
   }
 
-  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+  // The skip link keeps the native jump, which also moves the keyboard focus.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll('a[href^="#"]:not(.skip-link)').forEach(function (anchor) {
     anchor.addEventListener("click", function (e) {
       const target = document.querySelector(this.getAttribute("href"));
       if (target) {
         e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
       }
     });
   });
@@ -331,6 +334,32 @@
     sync();
   });
   if (system.addEventListener) system.addEventListener("change", sync);
+  sync();
+  btn.hidden = false;
+})();
+
+(function () {
+  "use strict";
+
+  // Dyslexia-friendly font switch, only for themes that declare
+  // `--font-toggle: 1` on :root. a11y.css swaps the font under
+  // [data-font="dyslexic"]; the choice is saved under the "font" key.
+  const btn = document.querySelector("[data-font-toggle]");
+  const root = document.documentElement;
+  if (!btn || !getComputedStyle(root).getPropertyValue("--font-toggle").trim()) return;
+
+  const sync = function () {
+    btn.setAttribute("aria-pressed", String(root.dataset.font === "dyslexic"));
+  };
+  btn.addEventListener("click", function () {
+    if (root.dataset.font === "dyslexic") delete root.dataset.font;
+    else root.dataset.font = "dyslexic";
+    try {
+      if (root.dataset.font) localStorage.setItem("font", root.dataset.font);
+      else localStorage.removeItem("font");
+    } catch (e) { /* private mode */ }
+    sync();
+  });
   sync();
   btn.hidden = false;
 })();
