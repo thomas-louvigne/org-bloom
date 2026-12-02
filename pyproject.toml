@@ -8,10 +8,10 @@ version = "0.2.0"
 description = "The org-mode static website-builder. Works with Logseq & Orgamnesia."
 requires-python = ">=3.11"
 dependencies = [
-    "click>=8.1",
-    "pypandoc>=1.13",
+    "click>=8.5",
+    "pypandoc>=1.17",
     "jinja2>=3.1",
-    "beautifulsoup4>=4.12",
+    "beautifulsoup4>=4.15",
 ]
 
 [project.scripts]
@@ -19,8 +19,8 @@ org-bloom = "org_bloom.cli:run"
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.4",
-    "pytest-cov>=4.1",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
 ]
 
 [tool.setuptools.packages.find]
