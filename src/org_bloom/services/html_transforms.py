@@ -23,7 +23,7 @@ def postprocess(html: str, fmt: PageFormat, config: SiteConfig) -> str:
     if config.tree_view:
         html = add_collapsible_tree(html)
     if fmt == "org":
-        html = link_headline_tags(html)
+        html = link_headline_tags(html, config.tag_pages)
         html = figure_attrs_to_img(html)
     html = format_timestamps(html, config.lang)
     return add_download_to_asset_links(html)
@@ -44,14 +44,15 @@ _TIMESTAMP = re.compile(
 _CLOSING = {"<": ">", "[": "]"}
 
 
-def link_headline_tags(html: str) -> str:
-    """Turn Pandoc's headline tags (`* Title :a:b:`) into links to their tag page."""
+def link_headline_tags(html: str, namesakes: dict[str, str] | None = None) -> str:
+    """Turn Pandoc's headline tags (`* Title :a:b:`) into links to the page of
+    the same name in `namesakes`, else to their tag page."""
     if 'class="tag"' not in html:
         return html
     soup = BeautifulSoup(html, "html.parser")
     for span in soup.select("span.tag[data-tag-name]"):
         name = span["data-tag-name"]
-        link = soup.new_tag("a", attrs={"class": "tag", "href": tag_href(name)})
+        link = soup.new_tag("a", attrs={"class": "tag", "href": tag_href(name, namesakes)})
         link.string = name
         span.replace_with(link)
     return str(soup)

@@ -4,6 +4,7 @@ track of the links that lead nowhere."""
 
 import re
 from pathlib import Path
+from urllib.parse import unquote
 
 from ..domain.blocks import UUID
 from ..domain.org_syntax import pandoc_anchor, place_anchor
@@ -56,9 +57,15 @@ _VIDEO_MACRO = re.compile(
 )
 # An unlabeled link to a URL, a video if it points to one (Orgamnesia).
 _BARE_URL_LINK = re.compile(r"\[\[(https?://[^\]\s]+)\]\]")
+# A Markdown link to a page file, as Orgamnesia writes it: [text](My%20page.md),
+# [text](Page.md#Headline).
+_MD_PAGE_LINK = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s#]+\.(?:md|org))(?:#([^)]*))?\)")
+# A Markdown image of the project, next to the page or in assets/:
+# ![alt](../assets/photo.png).
+_MD_IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
 # A video file shown as an image, as Logseq writes an uploaded video:
 # ![clip.mp4](../assets/clip.mp4).
-_MD_VIDEO_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+\.(?:mp4|webm))\)", re.IGNORECASE)
+_MD_VIDEO_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+\.(?:mp4|webm|ogv))\)", re.IGNORECASE)
 
 
 def _org_anchor(page: Page | None, search: str) -> str:
@@ -139,6 +146,8 @@ class _PageRewrite:
         content = _BARE_URL_LINK.sub(self._video_link, content)
         if not syntax.org_links:
             content = _MD_VIDEO_IMAGE.sub(lambda m: self._local_video(m.group(1)), content)
+            content = _MD_PAGE_LINK.sub(self._md_page_link, content)
+            content = _MD_IMAGE.sub(self._md_image, content)
         content = _ASSET_REL.sub(lambda m: self._asset(f"assets/{m.group(1)}", m.group(2)), content)
         # _LABELED_LINK first: [[page][label]] — must precede _HASHTAG_COMPOUND so
         # the resulting link is never re-processed by later patterns.
@@ -179,7 +188,7 @@ class _PageRewrite:
             return self._syntax.link(target, label)
         if _looks_like_file(target):
             return self._asset(self._linked_file(target), label)
-        return self._place_link(target, label) or self._page_link(target, label)
+        return self._named_link(target, label)
 
     def _simple(self, m: re.Match) -> str:
         target = m.group(1)
@@ -189,7 +198,20 @@ class _PageRewrite:
             return self._syntax.bare_external(target)
         if target.startswith(self._syntax.asset_prefixes) or _looks_like_file(target):
             return self._asset(self._linked_file(target), None)
-        return self._place_link(target, None) or self._page_link(target, target)
+        return self._named_link(target, None)
+
+    def _named_link(self, target: str, label: str | None) -> str:
+        """A page named by a link: [[Page]], [[Page::place]], and as Orgamnesia
+        and Obsidian write them, [[Page|text]] and [[Page#Headline]] — unless a
+        page has the whole name ("Issue #12")."""
+        if not self._index.slug(target)[1]:
+            name, bar, text = target.partition("|")
+            if bar and name.strip() and text.strip():
+                target, label = name.strip(), label or text.strip()
+            name, sharp, headline = target.partition("#")
+            if sharp and name.strip() and headline.strip() and _PLACE_SEPARATOR not in target:
+                target = f"{name.strip()}{_PLACE_SEPARATOR}*{headline.strip()}"
+        return self._place_link(target, label) or self._page_link(target, label or target)
 
     def _page_slug(self, name: str) -> str:
         """The slug of the page `name`, reported broken when there is none."""
@@ -256,6 +278,21 @@ class _PageRewrite:
         anchor = _org_anchor(linked, search) if search else ""
         return syntax.page_link(self._index.href(slug, anchor), label or (linked.title if linked else Path(path).stem))
 
+    def _md_page_link(self, m: re.Match) -> str:
+        """[text](Page.md#Headline) → the page in the site, at that headline."""
+        label, path, headline = m.group(1), unquote(m.group(2)), unquote(m.group(3) or "")
+        if path.startswith(URL_PREFIXES):
+            return m.group(0)
+        search = f"::*{headline}" if headline else ""
+        return self._file_link(f"file:{path}{search}", label)
+
+    def _md_image(self, m: re.Match) -> str:
+        """![alt](../assets/photo.png) → the image copied into the site."""
+        alt, path = m.group(1), m.group(2)
+        if path.startswith(URL_PREFIXES) or path.startswith(("/", "data:")):
+            return m.group(0)
+        return self._asset(self._linked_file(unquote(path)), alt or None)
+
     # ── Files ────────────────────────────────────────────────────────────────
 
     def _asset(self, path: str, label: str | None) -> str:
@@ -305,7 +342,7 @@ class _PageRewrite:
         return self._video(m.group(1)) or m.group(0)
 
     def _local_video(self, target: str) -> str:
-        """A .mp4/.webm file of the project, copied into the site."""
+        """A .mp4/.webm/.ogv file of the project, copied into the site."""
         if target.startswith(URL_PREFIXES):
             return self._video(target) or target
         return self._asset(self._linked_file(target.removeprefix("file:")), None)

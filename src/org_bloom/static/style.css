@@ -368,7 +368,7 @@ a:hover { color: var(--color-accent-hover); text-decoration: underline; }
   border-radius: var(--radius);
   margin: 1em 0;
 }
-/* A .mp4/.webm file keeps its own shape. */
+/* A .mp4/.webm/.ogv file keeps its own shape. */
 .page-body .video-file {
   aspect-ratio: auto;
   max-height: 80vh;

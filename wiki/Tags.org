@@ -2,4 +2,6 @@ Page tags (=#+FILETAGS: :a:b:=, Logseq's =tags::=) are shown under the page titl
 
 Each tag gets a page, =tag-<name>.html=, listing the pages and headlines that carry it, with a link to the page of the same name when there is one.
 
+A tag named like a page (its title, file name or an alias) leads to that page instead, as a click on a tag does in Orgamnesia.
+
 =noexport= is never shown: it keeps a note private — see [[Publishing-and-privacy][Publishing and privacy]].

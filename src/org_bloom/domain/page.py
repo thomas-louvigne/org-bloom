@@ -33,6 +33,8 @@ class Page:
     headline: str = ""  # journal posts only: title parsed from the entry's own content
     author: str = ""  # #+AUTHOR / author::, shown only when the page has one
     tags: list[str] = field(default_factory=list)  # page tags: #+FILETAGS, tags::
+    # Other names a link may give the page: #+ALIAS, alias::, aliases: (front matter).
+    aliases: list[str] = field(default_factory=list)
 
     @property
     def output_filename(self) -> str:
@@ -92,3 +94,6 @@ class SiteConfig:
     external_deps: bool = True
     share: dict[str, bool] = field(default_factory=lambda: dict.fromkeys(SHARE_BUTTONS, True))
     share_layout: ShareLayout = "horizontal"
+    # Set by the build, not the config file: a tag named like a page (slugified
+    # tag → that page's URL) leads to the page rather than to its tag page.
+    tag_pages: dict[str, str] = field(default_factory=dict)

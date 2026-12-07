@@ -4,6 +4,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Iterator
 
+from ..domain import front_matter
 from ..domain.dates import human_date, parse_date
 from ..domain.org_syntax import NOEXPORT, drop_title_headline, filetags
 from ..domain.page import Page, PageFormat
@@ -21,7 +22,9 @@ _LOGSEQ_TAGS = re.compile(r"^tags::[ \t]*(.+)", re.IGNORECASE | re.MULTILINE)
 _JOURNAL_DIRS = ("journals", "daily")
 # Folders never read as pages in an org project (besides hidden ones).
 _SKIPPED_DIRS = frozenset({"assets", "logseq"})
-_TITLE_DIRECTIVE = re.compile(r"(?:#\+TITLE:|^title::)\s*(.+)", re.IGNORECASE | re.MULTILINE)
+_MD_ALIAS_LINE = re.compile(r"^[ \t]*alias(?:es)?::(.*)", re.IGNORECASE | re.MULTILINE)
+_ALIAS_LINE = re.compile(r"^[ \t]*(?:#\+alias:|alias(?:es)?::)(.*)", re.IGNORECASE | re.MULTILINE)
+_TITLE_DIRECTIVE =re.compile(r"(?:#\+TITLE:|^title::)\s*(.+)", re.IGNORECASE | re.MULTILINE)
 _DESCRIPTION_DIRECTIVE = re.compile(r"(?:#\+DESCRIPTION:|^description::)\s*(.+)", re.IGNORECASE | re.MULTILINE)
 _ORG_ICON = re.compile(r"^:icon:\s*(.+)", re.MULTILINE)
 _MD_ICON = re.compile(r"^icon::\s*(.+)", re.IGNORECASE | re.MULTILINE)
@@ -46,7 +49,7 @@ def _directive(pattern: re.Pattern, content: str) -> str:
 
 
 def _parse_title(content: str, filename_stem: str) -> str:
-    if title := _directive(_TITLE_DIRECTIVE, content):
+    if title := _directive(_TITLE_DIRECTIVE, content) or front_matter.title(content):
         return title
     decoded = urllib.parse.unquote(_decode_logseq_filename(filename_stem))
     readable = decoded.replace("-", " ").replace("_", " ")
@@ -59,11 +62,23 @@ def _parse_icon(content: str) -> str:
 
 
 def _parse_tags(content: str) -> list[str]:
-    """Page tags: #+FILETAGS (org-mode, Logseq org pages) and tags:: (Logseq Markdown)."""
-    tags = filetags(content)
+    """Page tags: #+FILETAGS (org-mode, Logseq org pages), tags:: (Logseq
+    Markdown) and the front matter's tags: (Orgamnesia, Obsidian)."""
+    tags = filetags(content) + front_matter.tags(content)
     for value in _LOGSEQ_TAGS.findall(content):
         tags += [t.strip().strip("[]#").strip() for t in value.split(",")]
     return list(dict.fromkeys(t for t in tags if t))
+
+
+def _parse_aliases(content: str, suffix: str) -> list[str]:
+    """#+ALIAS: a, b (org-mode, on one or more lines), alias:: / aliases::
+    (Logseq, both formats) and the front matter's aliases: (Markdown), as
+    Orgamnesia reads them."""
+    found = front_matter.aliases(content) if suffix == ".md" else []
+    keys = _ALIAS_LINE if suffix == ".org" else _MD_ALIAS_LINE
+    for value in keys.findall(content):
+        found += [a.strip().strip('"[]').strip() for a in value.split(",")]
+    return list(dict.fromkeys(a for a in found if a))
 
 
 def _shown_tags(content: str) -> list[str]:
@@ -136,11 +151,11 @@ class LogseqReader(PageRepository):
         lang: str = "en",
     ) -> None:
         """`logseq=False` reads a plain org-mode project (Emacs, Orgamnesia):
-        `.org` files only, in subfolders too, without the title headline a page
-        may start with, and logseq/config.edn is ignored. `excluded` folders (e.g. the output) are never read."""
+        `.org` files (and `.md` under a pages/ folder), in subfolders too,
+        without the title headline a page may start with, and
+        logseq/config.edn is ignored. `excluded` folders (e.g. the output) are never read."""
         self._input_dir = input_dir
         self._logseq = logseq
-        self._suffixes = (".org", ".md") if logseq else (".org",)
         self._excluded = [p.resolve() for p in (excluded or [])]
 
         edn = load_edn_config(input_dir).get("site", {}) if logseq else {}
@@ -148,6 +163,9 @@ class LogseqReader(PageRepository):
         self._default_home_slug: str | None = slugify(edn["home_page"]) if "home_page" in edn else None
 
         self._pages_dir = self._resolve_dir(pages_directory or edn.get("pages_directory", "pages"))
+        # Markdown pages too in Logseq and Orgamnesia (pages/ folder); a bare
+        # Emacs folder keeps its README.md and the like out of the site.
+        self._suffixes = (".org", ".md") if logseq or self._pages_dir != input_dir else (".org",)
         journals = journals_directory or edn.get("journals_directory") or _JOURNAL_DIRS[0]
         if not (input_dir / journals).is_dir():
             journals = self._default_journals_dir()
@@ -222,6 +240,7 @@ class LogseqReader(PageRepository):
                 date=_parse_date_directive(content),
                 author=_directive(_AUTHOR_DIRECTIVE, content),
                 tags=_shown_tags(content),
+                aliases=_parse_aliases(content, path.suffix),
             )
 
     def find_journals(self) -> Iterator[Page]:
@@ -258,6 +277,7 @@ class LogseqReader(PageRepository):
                 headline=_parse_headline(content, fmt, title),
                 author=_directive(_AUTHOR_DIRECTIVE, content),
                 tags=_shown_tags(content),
+                aliases=_parse_aliases(content, path.suffix),
             ))
         yield from sorted(pages, key=lambda p: p.date, reverse=True)  # type: ignore[arg-type]
 

@@ -1,6 +1,6 @@
 """Videos shown in the page: `{{video URL}}` (Logseq), `[[video URL]]` and a
 bare `[[URL]]` (Orgamnesia) become an embedded player when the URL is a
-YouTube, Vimeo, Dailymotion, Twitch or Framatube video, or a .mp4/.webm file."""
+YouTube, Vimeo, Dailymotion, Twitch or Framatube video, or a .mp4/.webm/.ogv file."""
 
 import re
 from html import escape
@@ -8,7 +8,7 @@ from pathlib import PurePosixPath
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 # Files the browser plays itself, in a <video> player.
-VIDEO_FILE_EXTENSIONS = frozenset({".mp4", ".webm"})
+VIDEO_FILE_EXTENSIONS = frozenset({".mp4", ".webm", ".ogv"})
 
 # t=90, t=90s, t=1m30s, t=1h2m3s
 _DURATION = re.compile(r"^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$")
@@ -232,12 +232,12 @@ def peertube_embed(url: str) -> str | None:
 
 
 def is_video_file(path: str) -> bool:
-    """A .mp4 or .webm file (a path, or a URL whose path ends so)."""
+    """A .mp4, .webm or .ogv file (a path, or a URL whose path ends so)."""
     return PurePosixPath(urlsplit(path).path).suffix.lower() in VIDEO_FILE_EXTENSIONS
 
 
 def video_file_player(src: str) -> str:
-    """The browser's own player for a .mp4/.webm file, a link to it where it
+    """The browser's own player for a .mp4/.webm/.ogv file, a link to it where it
     cannot play. `src` is a URL or a path in the site (quoted here)."""
     href = src if urlsplit(src).scheme else quote(src, safe="/#=&?:")
     name = escape(PurePosixPath(urlsplit(src).path).name)

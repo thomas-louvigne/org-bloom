@@ -33,6 +33,8 @@ def static_site_folders(folder: Path) -> list[Path]:
     return sorted(d for d in folder.iterdir() if d.is_dir() and not d.name.startswith("."))
 
 
-def tag_href(tag: str) -> str:
-    """Page listing everything that carries `tag`."""
-    return f"tag-{slugify(tag) or 'tag'}.html"
+def tag_href(tag: str, namesakes: dict[str, str] | None = None) -> str:
+    """Where a click on `tag` leads: the page of the same name in `namesakes`
+    (slugified tag → page URL), else the page listing everything it tags."""
+    slug = slugify(tag) or "tag"
+    return (namesakes or {}).get(slug) or f"tag-{slug}.html"

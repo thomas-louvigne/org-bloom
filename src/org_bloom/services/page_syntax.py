@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..domain import front_matter
 from ..domain.blocks import strip_md_properties
 from ..domain.org_images import attr_org_to_html
 from ..domain.org_syntax import expand_targets
@@ -35,6 +36,8 @@ def _clean_org(content: str) -> str:
 
 
 def _clean_md(content: str) -> str:
+    # The front matter goes: its #tags must not become links inside the YAML.
+    content = front_matter.split(content)[1]
     return strip_md_properties(MD_PROPERTIES_BLOCK.sub("", content), anchors=True)
 
 

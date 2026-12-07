@@ -17,7 +17,7 @@
     {%- endif %}
     {%- if page.tags %}
     <ul class="page-tags">
-      {%- for tag in page.tags %}<li><a class="tag" href="{{ tag | tag_href }}">{{ tag }}</a></li>{% endfor -%}
+      {%- for tag in page.tags %}<li><a class="tag" href="{{ tag | tag_href(config.tag_pages) }}">{{ tag }}</a></li>{% endfor -%}
     </ul>
     {%- endif %}
     {% include 'partials/share.html' %}

@@ -9,6 +9,7 @@ from ..domain.paths import slugify, static_site_folders
 from ..ports.interfaces import ContentConverter, PageRepository, SiteWriter
 from .html_transforms import postprocess
 from .link_resolver import LinkResolver
+from .site_index import SiteIndex
 from .tag_index import collect_tags
 
 ProgressCallback = Callable[[str], None]
@@ -41,6 +42,7 @@ class SiteBuilder:
         if config.landing_page:
             # The landing owns index.html: no note is the home, links to it get <slug>.html.
             config = dataclasses.replace(config, home_slug="")
+        config = dataclasses.replace(config, tag_pages=_tag_pages(pages, journal_pages, config.home_slug))
 
         self.broken_links = []
         self.missing_files = []
@@ -132,6 +134,18 @@ class SiteBuilder:
         if config.landing_page:
             # Last, so a clash with any generated file is caught.
             writer.copy_landing(source_dir / config.landing_page)
+
+
+def _tag_pages(pages: list[Page], journal_pages: list[Page], home_slug: str) -> dict[str, str]:
+    """The tags named like a page (its title, file name or an alias), each
+    with the URL of that page: a click on the tag opens it, as in Orgamnesia."""
+    index = SiteIndex(pages, home_slug)
+    found: dict[str, str] = {}
+    for tag in collect_tags(pages + journal_pages):
+        slug, exists = index.slug(tag.name)
+        if exists:
+            found[slugify(tag.name)] = index.href(slug)
+    return found
 
 
 def _find_home(pages: list[Page], home_slug: str) -> Page:

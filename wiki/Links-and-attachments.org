@@ -8,6 +8,9 @@
 | =[[file:page.org::target]]=      | the =<<target>>= of that page                            |
 | =[[Page::*Headline]]=            | a headline of the page named /Page/ (Orgamnesia)         |
 | =[[Page::target]]=               | the =<<target>>= of the page named /Page/ (Orgamnesia)   |
+| =[[Page#Headline]]=              | a headline of the page named /Page/ (Orgamnesia)         |
+| =[[Folder/Page]]=                | the page =Page= of the folder =Folder= (Orgamnesia)      |
+| =[text](Page.md#Headline)=       | in Markdown, that page (at that headline)                |
 | =[[id:2f0c…][Label]]=            | the page or headline with that =:ID:= (org-roam)         |
 | =[[*Headline]]=                  | a headline of the same page                              |
 | =[[::target]]=                   | a =<<target>>= of the same page                          |
@@ -94,7 +97,7 @@ A Twitch channel's page (=twitch.tv/name=) stays a link. Twitch plays only on th
 
 ** Video files
 
-A =.mp4= or =.webm= file plays in the browser's own player, as wide as the text column:
+A =.mp4=, =.webm= or =.ogv= file plays in the browser's own player, as wide as the text column:
 
 - in the project: =[[file:clip.mp4]]=, =[[../assets/clip.mp4]]=, ={{video ../assets/clip.mp4}}=, and in Markdown =![clip.mp4](../assets/clip.mp4)= (how Logseq inserts an uploaded video). The file is copied into the site, like any attachment.
 - online: =[[https://example.com/clip.webm]]=.

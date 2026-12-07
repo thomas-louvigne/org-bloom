@@ -39,6 +39,8 @@ class SiteIndex:
         accents and dashes may differ from the page title (e.g. "epoque-medievale"
         vs "Époque Médiévale"): slugify() folds them the way page slugs were made."""
         slug = self._slug_map.get(name.lower())
+        if slug is None and "/" in name:
+            slug = self._slug_map.get(_path_key(name.split("/")))
         if slug is None:
             candidate = slugify(name)
             slug = self._slug_map.get(candidate, candidate)
@@ -70,4 +72,21 @@ def _slug_map(pages: list[Page]) -> dict[str, str]:
     # win on collision.
     for page in pages:
         slug_map.setdefault(slugify(page.source_path.stem), page.slug)
+    # Then the aliases (Orgamnesia, Logseq): a page's own name wins over
+    # another page's alias.
+    for page in pages:
+        for alias in page.aliases:
+            slug_map.setdefault(alias.lower(), page.slug)
+            slug_map.setdefault(slugify(alias), page.slug)
+    # A page in a folder, by its path: [[Games/Dragon]] (Orgamnesia). Each
+    # trailing part of the path counts, as the pages folder is not written.
+    for page in pages:
+        parts = page.source_path.with_suffix("").parts
+        for start in range(len(parts) - 1):
+            slug_map.setdefault(_path_key(parts[start:]), page.slug)
     return slug_map
+
+
+def _path_key(parts) -> str:
+    """Case, accents and spaces folded in each folder name, the "/" kept."""
+    return "/".join(slugify(part) for part in parts)

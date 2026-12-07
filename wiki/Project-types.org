@@ -2,7 +2,7 @@ org-bloom looks for a =logseq/= folder at the root of the project — unless =so
 
 | | Logseq graph (has =logseq/=) | Org-mode project (Emacs, org-roam, Orgamnesia) |
 |-+------------------------------+------------------------------------------------|
-| Pages read | =.org= and =.md= in =pages/= | =.org= in =pages/= (or the folder itself), *subfolders included* — except hidden ones (=.trash=, =.git=…), =assets/=, the journals and the output folder |
+| Pages read | =.org= and =.md= in =pages/= | =.org= and =.md= in =pages/= (=.org= only in the folder itself, when there is no =pages/=), *subfolders included* — except hidden ones (=.trash=, =.git=…), =assets/=, the journals and the output folder |
 | Published | pages with =#+PUBLIC: true= (or =all_public = true=) | *every page*, except those with =#+PUBLIC: false= or =#+FILETAGS: :noexport:= (=all_public = false= restores the opt-in rule) |
 | =*= headlines | the deepest level becomes bullets, like Logseq (=org_listify_headings_from = "auto"=) | *real headings*, like an Emacs export (=org_listify_headings_from = false=) |
 | Title headline | kept | see below |

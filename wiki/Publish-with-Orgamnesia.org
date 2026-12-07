@@ -26,12 +26,14 @@ org-bloom build ~/Orgamnesia/my-project
 
 * What org-bloom does with a project
 
-- every =.org= page is read, *subfolders included*;
+- every =.org= and =.md= page of =pages/= is read, *subfolders included*; a Markdown page takes its =title:=, =tags:= and =aliases:= from its front matter;
+- aliases (=#+ALIAS: Drake=, =alias:: Drake=, =aliases: [Drake]=) are other names of the page: =[[Drake]]= leads to it;
+- =[[Games/Dragon]]=, =[[Page|text]]=, =[[Page#Headline]]= and =[text](Page.md)= lead to the page;
 - =.trash= (Orgamnesia's trash) and other hidden folders are skipped;
 - the =* Élody= headline Orgamnesia writes at the top of a new page =Élody.org= is not shown again under the page title;
 - =*= headlines stay real headings;
 - links to a headline or a target, =[[Page::*Headline]]= and =[[Page::target]]= (=<<target>>=), lead to that place in the page (see [[Links-and-attachments][Links and attachments]]);
-- a bare video link (YouTube, Vimeo, Dailymotion, Twitch, Framatube, a =.mp4= or =.webm= file), =[[https://youtu.be/…]]=, shows the video in the page (see [[Links-and-attachments][Links and attachments]]).
+- a bare video link (YouTube, Vimeo, Dailymotion, Twitch, Framatube, a =.mp4=, =.webm= or =.ogv= file), =[[https://youtu.be/…]]=, shows the video in the page (see [[Links-and-attachments][Links and attachments]]).
 
 * Choose what is published
 
