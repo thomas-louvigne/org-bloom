@@ -112,6 +112,32 @@ class TestSiteBuilder:
         html = (output_dir / "dragons.html").read_text(encoding="utf-8")
         assert "https://www.facebook.com/sharer/sharer.php?u=https%3A//exemple.fr/dragons.html" in html
 
+    def test_clean_urls_leave_out_html_in_declared_addresses(self, source_dir, output_dir):
+        config = SiteConfig(title="Mon Site", home_slug="accueil", base_url="https://exemple.fr", clean_urls=True)
+        build(source_dir, output_dir, config)
+        html = (output_dir / "dragons.html").read_text(encoding="utf-8")
+        assert '<link rel="canonical" href="https://exemple.fr/dragons">' in html
+        assert "sharer.php?u=https%3A//exemple.fr/dragons\"" in html
+        assert '<link rel="canonical" href="https://exemple.fr/">' in (output_dir / "index.html").read_text(encoding="utf-8")
+        sitemap = (output_dir / "sitemap.xml").read_text(encoding="utf-8")
+        assert "<loc>https://exemple.fr/</loc>" in sitemap
+        assert "<loc>https://exemple.fr/dragons</loc>" in sitemap
+
+    def test_description_is_the_directive_else_the_first_words(self, source_dir, output_dir):
+        (source_dir / "pages" / "Ville.org").write_text(
+            "#+PUBLIC: true\n#+DESCRIPTION: Écrite à la main\n* Ville\nTexte.\n", encoding="utf-8"
+        )
+        (source_dir / "pages" / "Vide.org").write_text("#+PUBLIC: true\n", encoding="utf-8")
+        build(source_dir, output_dir, SiteConfig(title="Mon Site", home_slug="accueil", description="Le site"))
+
+        def description(name):
+            html = (output_dir / name).read_text(encoding="utf-8")
+            return html.split('<meta name="description" content="')[1].split('">')[0]
+
+        assert description("dragons.html") == "Les Dragons. Description des dragons."
+        assert description("ville.html") == "Écrite à la main"
+        assert description("vide.html") == "Le site"
+
     def test_disabled_share_buttons_are_not_rendered(self, source_dir, output_dir):
         share = dict.fromkeys(SHARE_BUTTONS, True) | {"facebook": False, "print": False}
         config = SiteConfig(title="Mon Site", home_slug="accueil", share=share)

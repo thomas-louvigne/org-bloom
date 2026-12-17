@@ -69,7 +69,7 @@ def test_noexport_note_stays_private(site):
     everything = "".join(p.read_text(encoding="utf-8") for p in out.rglob("*") if p.is_file() and p.suffix != ".woff2")
     assert "Rien à voir ici" not in everything
     # The id: link to it keeps its label as plain text and is reported.
-    assert "<a" not in _read(site, "index.html").split("Journal intime")[0].rsplit("<li>", 1)[1]
+    assert "<a" not in _read(site, "index.html").split("<body")[1].split("Journal intime")[0].rsplit("<li>", 1)[1]
     assert "referenced in: Accueil" in output
 
 

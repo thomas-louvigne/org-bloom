@@ -49,6 +49,7 @@ def build_site_config(
         author=site.get("author", ""),
         description=site.get("description", ""),
         base_url=site.get("base_url", "").rstrip("/"),
+        clean_urls=site.get("clean_urls", False),
         lang=site.get("lang", "en"),
         social_links=socials,
         menu=menu,

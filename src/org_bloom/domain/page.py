@@ -63,6 +63,8 @@ class SiteConfig:
     author: str = ""
     description: str = ""
     base_url: str = ""
+    # Declare /page rather than /page.html (canonical, sitemap, RSS, share links).
+    clean_urls: bool = False
     social_links: dict[str, str] = field(default_factory=dict)
     home_slug: str = "index"
     menu: list[dict[str, str | bool]] = field(default_factory=list)

@@ -1,6 +1,7 @@
 import json
 import re
 import shutil
+import textwrap
 from html import unescape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -16,6 +17,10 @@ from .themes import DEFAULT_THEME_CSS
 _TEMPLATES_DIR = Path(__file__).parent.parent / "templates"
 _STATIC_DIR = Path(__file__).parent.parent / "static"
 _IMG_SRC = re.compile(r'<img\b[^>]*?\bsrc="([^"]+)"', re.IGNORECASE)
+# Content with no readable text, left out of the excerpt.
+_NOT_TEXT = re.compile(r"<(script|style|svg|iframe|video|audio|table|pre)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
+_INLINE_TAG = re.compile(r"</?(?:a|abbr|b|code|del|em|i|mark|s|small|span|strong|sub|sup|u)\b[^>]*>", re.IGNORECASE)
+_DESCRIPTION_LENGTH = 160
 # Formats social networks render in link previews (no SVG).
 _SHAREABLE_IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
@@ -36,6 +41,22 @@ def og_image(html: str, config: SiteConfig) -> str:
     return f"{config.base_url.rstrip('/')}/{quote(src.lstrip('/'))}"
 
 
+def excerpt(html: str) -> str:
+    """The first words of a page, as its description when it has no #+DESCRIPTION.
+    Each block (heading, bullet, paragraph) ends like a sentence."""
+    text = _INLINE_TAG.sub("", _NOT_TEXT.sub(" ", html or ""))
+    blocks = (" ".join(unescape(block).split()) for block in re.split(r"<[^>]+>", text))
+    sentences = (b if b[-1] in ".!?…:;," else f"{b}." for b in blocks if re.search(r"\w", b))
+    return textwrap.shorten(" ".join(sentences), _DESCRIPTION_LENGTH, placeholder="…")
+
+
+def public_path(filename: str, config: SiteConfig) -> str:
+    """The path of a generated file as declared to search engines and readers."""
+    if not config.clean_urls:
+        return filename
+    return "" if filename == "index.html" else filename.removesuffix(".html")
+
+
 class StaticWriter(SiteWriter):
     def __init__(self, output_dir: Path, theme_css: Path | None = None) -> None:
         self._output_dir = output_dir
@@ -50,7 +71,9 @@ class StaticWriter(SiteWriter):
         )
         self._env.filters["human_date"] = human_date
         self._env.filters["tag_href"] = tag_href
+        self._env.filters["public_path"] = public_path
         self._env.globals["og_image"] = og_image
+        self._env.globals["excerpt"] = excerpt
 
     def _page_url(self, page: Page, config: SiteConfig) -> str:
         return "index.html" if page.slug == config.home_slug else page.output_filename

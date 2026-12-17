@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {% for page in pages %}
   <url>
-    <loc>{{ config.base_url }}/{{ page.filename }}</loc>
+    <loc>{{ config.base_url }}/{{ page.filename | public_path(config) }}</loc>
     {% if page.date %}<lastmod>{{ page.date }}</lastmod>{% endif %}
     <changefreq>{{ page.changefreq }}</changefreq>
     <priority>{{ page.priority }}</priority>

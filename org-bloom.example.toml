@@ -12,8 +12,13 @@
 
 title       = "My Logseq Site"
 author      = "First Last"
+# Also the description of pages with neither text nor #+DESCRIPTION: (a page
+# without #+DESCRIPTION: is described by its first words).
 description = "My personal knowledge base, generated from Logseq."
 base_url    = "https://example.com"
+# For hosts that redirect /page.html to /page (Cloudflare…): canonical URLs,
+# sitemap, RSS and share links leave out .html. Files keep their names.
+# clean_urls  = true
 lang        = "en"   # HTML lang attribute — used in <html lang="..."> and SEO
 
 # Where to build when no output folder is given on the command line

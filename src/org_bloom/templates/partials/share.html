@@ -4,7 +4,7 @@
     same fill, so links still work without JS whenever base_url is set.
     Every button can be switched off from [share] in the TOML (config.share). -#}
 {% from 'partials/icons.html' import social_icon %}
-{%- set share_url = (config.base_url ~ "/" ~ canonical_path) if config.base_url and canonical_path else "" %}
+{%- set share_url = (config.base_url ~ "/" ~ canonical_path | public_path(config)) if config.base_url and canonical_path else "" %}
 {%- set share_text = page.title ~ " — " ~ config.title %}
 {#- (config.share key — also the icon name, label, URL pattern) -#}
 {%- set share_targets = [
