@@ -7,14 +7,14 @@ org-bloom turns a folder of notes into a static website — HTML + CSS + vanilla
 | *Emacs org-mode* | any folder of =.org= files, subfolders included: =#+TITLE=, =#+DATE=, =#+AUTHOR=, =#+FILETAGS=, headline tags, timestamps, =:noexport:=, =file:= links… |
 | *org-roam*      | =id:= links (file and headline IDs), =daily/= notes as blog posts                                                      |
 | *Logseq*        | graphs in Org *or Markdown*: wiki links, =#tags=, =tags::=, journals, =logseq/config.edn= settings                     |
-| *Orgamnesia*    | its projects as is, and its Export button (=org-bloom build <project>=)                                               |
+| *[[https://github.com/thomas-louvigne/orgamnesia][Orgamnesia]]*    | its projects as is; or use org-bloom from Orgamnesia, as an extension: its Export button (=org-bloom build <project>=) |
 
 * Publish with…
 
 - [[Publish-with-vanilla-Emacs][Publish with vanilla Emacs]] — a folder of =.org= files, coming from org-publish
 - [[Publish-with-org-roam][Publish with org-roam]] — ID links, dailies as a blog
 - [[Publish-with-Logseq][Publish with Logseq]] — =config.edn= import, coming from Logseq publishing
-- [[Publish-with-Orgamnesia][Publish with Orgamnesia]] — the Export button
+- [[Publish-with-Orgamnesia][Publish with Orgamnesia]] — make a website of an Orgamnesia project, or use org-bloom from Orgamnesia as an extension (the Export button)
 
 * Getting started
 

@@ -17,6 +17,12 @@ org-bloom turns a folder of notes into a static website — HTML + CSS + vanilla
 
 Example: [[https://chroniques-insoumises.com/][chroniques-insoumises.com]], a Logseq knowledge base built with the =nord= theme.
 
+** 🧠 Websites for Orgamnesia
+
+org-bloom makes websites for [[https://github.com/thomas-louvigne/orgamnesia][Orgamnesia]] projects: a project folder is published as it is — =.org= and =.md= pages, subfolders, aliases, links to headlines and targets, videos — and Orgamnesia's trash is left out.
+
+You can also use org-bloom *directly from Orgamnesia, as an extension*: with the =org-bloom= command installed, Orgamnesia's Export button builds the site of the open project (it runs =org-bloom build <project>=). Set the output folder once in the project's =org-bloom.toml=, then click Export — see [[https://github.com/thomas-louvigne/org-bloom/wiki/Publish-with-Orgamnesia][Publish with Orgamnesia]].
+
 #+BEGIN_QUOTE
 📛 org-bloom was previously called =logseq-site-builder= — see [[https://github.com/thomas-louvigne/org-bloom/wiki/Coming-from-logseq-site-builder][Coming from logseq-site-builder]].
 

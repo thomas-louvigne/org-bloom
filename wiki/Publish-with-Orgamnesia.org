@@ -1,4 +1,9 @@
-[[https://github.com/thomas-louvigne/orgamnesia][Orgamnesia]] projects are org-mode folders, so org-bloom publishes them as they are, and Orgamnesia's Export button calls org-bloom.
+org-bloom makes websites for [[https://github.com/thomas-louvigne/orgamnesia][Orgamnesia]] projects. They are org-mode folders, so org-bloom publishes them as they are.
+
+There are two ways to use it:
+
+- *from Orgamnesia, as an extension*: once the =org-bloom= command is installed, Orgamnesia's Export button builds the site of the project;
+- *from a terminal*: =org-bloom build ~/Orgamnesia/my-project=, like any other notes folder.
 
 * 1. Install org-bloom
 
