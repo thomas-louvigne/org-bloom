@@ -1,3 +1,5 @@
+#+HTML: <p align="center"><img src="docs/logo.svg" alt="org-bloom" width="128"></p>
+
 *The org-mode static website-builder. Bloom your personal wiki and/or blog with vanilla emacs, logseq, org-mode or Orgamnesia.*
 
 📖 *Documentation: [[https://github.com/thomas-louvigne/org-bloom/wiki][the org-bloom wiki]]* (sources in [[file:wiki/Home.org][wiki/]])

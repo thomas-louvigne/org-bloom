@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><radialGradient id="orb" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#b48ef0"/>
+<stop offset="0.55" stop-color="#7650c4"/><stop offset="1" stop-color="#3d2378"/></radialGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2f86"/><stop offset="1" stop-color="#1f1240"/></linearGradient></defs>
+<circle cx="512" cy="512" r="470" fill="url(#ring)"/>
+<circle cx="512" cy="512" r="438" fill="url(#orb)"/>
+<ellipse cx="430" cy="270" rx="250" ry="120" fill="#fff" opacity="0.10"/>
+<path d="M512 480 V860" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/>
+<path d="M0 0 C30 -70 110 -90 190 -70 C160 0 80 40 0 0 Z" transform="translate(512 810) rotate(0) scale(0.95)" fill="#fff"/>
+<path d="M0 0 C30 -70 110 -90 190 -70 C160 0 80 40 0 0 Z" transform="translate(512 810) scale(-1 1) rotate(0) scale(0.95)" fill="#fff"/>
+<g transform="translate(512 400)" fill="#fff"><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(0)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(25.7143)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(51.4286)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(77.1429)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(102.857)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(128.571)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(154.286)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(180)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(205.714)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(231.429)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(257.143)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(282.857)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(308.571)"/><path d="M0 -90 C-50 -130 -40 -200 0 -246 C40 -200 50 -130 0 -90 Z" transform="rotate(334.286)"/></g>
+<circle cx="512" cy="400" r="122" fill="#c9b3f2"/>
+<g transform="translate(512 400) scale(1.25)"><ellipse cx="-34" cy="-12" rx="13" ry="17" fill="#5a3aa0"/><ellipse cx="34" cy="-12" rx="13" ry="17" fill="#5a3aa0"/><circle cx="-30" cy="-18" r="5" fill="#fff"/><circle cx="38" cy="-18" r="5" fill="#fff"/>
+<path d="M-28 24 C-12 42 12 42 28 24" fill="none" stroke="#5a3aa0" stroke-width="10" stroke-linecap="round"/></g>
+<!-- the ribbon of Orgamnesia -->
+<g transform="translate(655 236) rotate(16) scale(0.95)"><g stroke="#e8566c" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M-46 -18 C-20 6 22 6 46 -18"/><path d="M0 0 C-30 -70 -110 -60 -86 -4 C-70 30 -26 18 0 0 Z"/>
+<path d="M0 0 C30 -70 110 -60 86 -4 C70 30 26 18 0 0 Z"/><path d="M-4 6 C-20 50 -40 86 -70 118"/>
+<path d="M4 6 C20 50 44 80 78 104"/></g><circle r="21" fill="#e8566c"/></g>
+</svg>
