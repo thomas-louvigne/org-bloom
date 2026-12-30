@@ -6,7 +6,7 @@ from ..ports.interfaces import ContentConverter
 
 _PANDOC_FORMAT_MAP = {
     "org": "org",
-    "md": "markdown",
+    "md": "markdown+alerts",  # > [!NOTE], as on GitHub and Codeberg
 }
 
 # --syntax-highlighting appeared in pandoc 3.8; older versions reject it.

@@ -41,6 +41,8 @@ _MD_LABELED_BLOCK_REF = re.compile(rf"\[([^\]]+)\]\(\(\(({UUID})\)\)\)")
 
 # [[../assets/file]] or [[../assets/file][label]]
 _ASSET_REL = re.compile(r"\[\[\.\./assets/([^\]]+)\](?:\[([^\]]+)\])?\]")
+# The same in standard Markdown, [label](../assets/file); images: see _MD_IMAGE.
+_MD_ASSET_REL = re.compile(r"(?<!!)\[([^\]]*)\]\(\.\./assets/([^)\s]+)\)")
 _LABELED_LINK = re.compile(r"\[\[([^\]]+)\]\[([^\]]+)\]\]")
 _SIMPLE_LINK = re.compile(r"\[\[([^\]]+)\]\]")
 _HASHTAG_COMPOUND = re.compile(r"#\[\[([^\]]+)\]\]")
@@ -148,6 +150,7 @@ class _PageRewrite:
             content = _MD_VIDEO_IMAGE.sub(lambda m: self._local_video(m.group(1)), content)
             content = _MD_PAGE_LINK.sub(self._md_page_link, content)
             content = _MD_IMAGE.sub(self._md_image, content)
+            content = _MD_ASSET_REL.sub(lambda m: self._asset(f"assets/{unquote(m.group(2))}", m.group(1) or None), content)
         content = _ASSET_REL.sub(lambda m: self._asset(f"assets/{m.group(1)}", m.group(2)), content)
         # _LABELED_LINK first: [[page][label]] — must precede _HASHTAG_COMPOUND so
         # the resulting link is never re-processed by later patterns.

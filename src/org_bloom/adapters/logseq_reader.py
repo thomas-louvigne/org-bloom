@@ -24,7 +24,9 @@ _JOURNAL_DIRS = ("journals", "daily")
 _SKIPPED_DIRS = frozenset({"assets", "logseq"})
 _MD_ALIAS_LINE = re.compile(r"^[ \t]*alias(?:es)?::(.*)", re.IGNORECASE | re.MULTILINE)
 _ALIAS_LINE = re.compile(r"^[ \t]*(?:#\+alias:|alias(?:es)?::)(.*)", re.IGNORECASE | re.MULTILINE)
-_TITLE_DIRECTIVE =re.compile(r"(?:#\+TITLE:|^title::)\s*(.+)", re.IGNORECASE | re.MULTILINE)
+# Markdown files about the project, never pages of a folder without pages/.
+_PROJECT_FILES = frozenset({"README.md", "CLAUDE.md", "AGENTS.md"})
+_TITLE_DIRECTIVE = re.compile(r"(?:#\+TITLE:|^title::)\s*(.+)", re.IGNORECASE | re.MULTILINE)
 _DESCRIPTION_DIRECTIVE = re.compile(r"(?:#\+DESCRIPTION:|^description::)\s*(.+)", re.IGNORECASE | re.MULTILINE)
 _ORG_ICON = re.compile(r"^:icon:\s*(.+)", re.MULTILINE)
 _MD_ICON = re.compile(r"^icon::\s*(.+)", re.IGNORECASE | re.MULTILINE)
@@ -49,7 +51,7 @@ def _directive(pattern: re.Pattern, content: str) -> str:
 
 
 def _parse_title(content: str, filename_stem: str) -> str:
-    if title := _directive(_TITLE_DIRECTIVE, content) or front_matter.title(content):
+    if title := front_matter.title(content) or _directive(_TITLE_DIRECTIVE, content):
         return title
     decoded = urllib.parse.unquote(_decode_logseq_filename(filename_stem))
     readable = decoded.replace("-", " ").replace("_", " ")
@@ -150,10 +152,9 @@ class LogseqReader(PageRepository):
         excluded: list[Path] | None = None,
         lang: str = "en",
     ) -> None:
-        """`logseq=False` reads a plain org-mode project (Emacs, Orgamnesia):
-        `.org` files (and `.md` under a pages/ folder), in subfolders too,
-        without the title headline a page may start with, and
-        logseq/config.edn is ignored. `excluded` folders (e.g. the output) are never read."""
+        """`logseq=False` reads a plain project (Emacs, Orgamnesia):
+        `.org` and `.md` files, in subfolders too, without the title headline a page
+        may start with, and logseq/config.edn is ignored. `excluded` folders (e.g. the output) are never read."""
         self._input_dir = input_dir
         self._logseq = logseq
         self._excluded = [p.resolve() for p in (excluded or [])]
@@ -163,9 +164,8 @@ class LogseqReader(PageRepository):
         self._default_home_slug: str | None = slugify(edn["home_page"]) if "home_page" in edn else None
 
         self._pages_dir = self._resolve_dir(pages_directory or edn.get("pages_directory", "pages"))
-        # Markdown pages too in Logseq and Orgamnesia (pages/ folder); a bare
-        # Emacs folder keeps its README.md and the like out of the site.
-        self._suffixes = (".org", ".md") if logseq or self._pages_dir != input_dir else (".org",)
+        # A bare folder keeps its README.md and the like out of the site.
+        self._skipped_files = frozenset() if logseq or self._pages_dir != input_dir else _PROJECT_FILES
         journals = journals_directory or edn.get("journals_directory") or _JOURNAL_DIRS[0]
         if not (input_dir / journals).is_dir():
             journals = self._default_journals_dir()
@@ -206,8 +206,9 @@ class LogseqReader(PageRepository):
             if path.is_dir():
                 if recursive and self._reads_subdir(path):
                     yield from self._source_files(path, recursive)
-            elif path.suffix in self._suffixes and not self._is_hidden(path):
-                yield path
+            elif path.suffix in (".org", ".md") and not self._is_hidden(path):
+                if path.name not in self._skipped_files:
+                    yield path
 
     def _reads_subdir(self, path: Path) -> bool:
         if path.name.startswith(".") or path.name in _SKIPPED_DIRS or self._is_hidden(path):
