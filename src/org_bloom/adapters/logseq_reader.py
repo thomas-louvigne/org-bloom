@@ -21,6 +21,12 @@ _LOGSEQ_TAGS = re.compile(r"^tags::[ \t]*(.+)", re.IGNORECASE | re.MULTILINE)
 _JOURNAL_DIRS = ("journals", "daily")
 # Folders never read as pages in an org project (besides hidden ones).
 _SKIPPED_DIRS = frozenset({"assets", "logseq"})
+# Markdown files about the project, never pages of an org project.
+_PROJECT_FILES = frozenset({"README.md", "CLAUDE.md", "AGENTS.md"})
+# YAML front matter of a Markdown page, and its `tags: [a, b]` or `- a` list.
+_FRONT_MATTER = re.compile(r"\A---[ \t]*\n(.*?)^(?:---|\.\.\.)[ \t]*$", re.DOTALL | re.MULTILINE)
+_YAML_TITLE = re.compile(r"^title:[ \t]*(.+)", re.IGNORECASE | re.MULTILINE)
+_YAML_TAGS = re.compile(r"^tags:[ \t]*(.*(?:\n[ \t]*-[ \t].*)*)", re.IGNORECASE | re.MULTILINE)
 _TITLE_DIRECTIVE = re.compile(r"(?:#\+TITLE:|^title::)\s*(.+)", re.IGNORECASE | re.MULTILINE)
 _DESCRIPTION_DIRECTIVE = re.compile(r"(?:#\+DESCRIPTION:|^description::)\s*(.+)", re.IGNORECASE | re.MULTILINE)
 _ORG_ICON = re.compile(r"^:icon:\s*(.+)", re.MULTILINE)
@@ -45,7 +51,14 @@ def _directive(pattern: re.Pattern, content: str) -> str:
     return m.group(1).strip() if m else ""
 
 
+def _front_matter(content: str) -> str:
+    m = _FRONT_MATTER.match(content)
+    return m.group(1) if m else ""
+
+
 def _parse_title(content: str, filename_stem: str) -> str:
+    if title := _directive(_YAML_TITLE, _front_matter(content)).strip("\"'"):
+        return title
     if title := _directive(_TITLE_DIRECTIVE, content):
         return title
     decoded = urllib.parse.unquote(_decode_logseq_filename(filename_stem))
@@ -59,8 +72,11 @@ def _parse_icon(content: str) -> str:
 
 
 def _parse_tags(content: str) -> list[str]:
-    """Page tags: #+FILETAGS (org-mode, Logseq org pages) and tags:: (Logseq Markdown)."""
+    """Page tags: #+FILETAGS (org-mode, Logseq org pages), tags:: (Logseq
+    Markdown) and the front matter's tags (Markdown)."""
     tags = filetags(content)
+    if m := _YAML_TAGS.search(_front_matter(content)):
+        tags += [t.strip(" \t\"'#:") for t in re.split(r"[\[\],\n]|^[ \t]*-[ \t]", m.group(1), flags=re.MULTILINE)]
     for value in _LOGSEQ_TAGS.findall(content):
         tags += [t.strip().strip("[]#").strip() for t in value.split(",")]
     return list(dict.fromkeys(t for t in tags if t))
@@ -135,12 +151,12 @@ class LogseqReader(PageRepository):
         excluded: list[Path] | None = None,
         lang: str = "en",
     ) -> None:
-        """`logseq=False` reads a plain org-mode project (Emacs, Orgamnesia):
-        `.org` files only, in subfolders too, without the title headline a page
+        """`logseq=False` reads a plain project (Emacs, Orgamnesia):
+        `.org` and `.md` files, in subfolders too, without the title headline a page
         may start with, and logseq/config.edn is ignored. `excluded` folders (e.g. the output) are never read."""
         self._input_dir = input_dir
         self._logseq = logseq
-        self._suffixes = (".org", ".md") if logseq else (".org",)
+        self._suffixes = (".org", ".md")
         self._excluded = [p.resolve() for p in (excluded or [])]
 
         edn = load_edn_config(input_dir).get("site", {}) if logseq else {}
@@ -189,7 +205,8 @@ class LogseqReader(PageRepository):
                 if recursive and self._reads_subdir(path):
                     yield from self._source_files(path, recursive)
             elif path.suffix in self._suffixes and not self._is_hidden(path):
-                yield path
+                if self._logseq or path.name not in _PROJECT_FILES:
+                    yield path
 
     def _reads_subdir(self, path: Path) -> bool:
         if path.name.startswith(".") or path.name in _SKIPPED_DIRS or self._is_hidden(path):

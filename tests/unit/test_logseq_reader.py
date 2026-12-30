@@ -156,8 +156,9 @@ class TestOrgProject:
         reader = LogseqReader(root, all_public=True, logseq=False, excluded=[root / "_site"], **kwargs)
         return {p.slug: p for p in reader.find_all()}
 
-    def test_reads_org_files_in_subfolders_only(self, org_project):
-        assert set(self._pages(org_project)) == {"accueil", "nested", "sub-accueil"}
+    def test_reads_org_and_markdown_files_in_subfolders(self, org_project):
+        (org_project / "sub" / "Fiche.md").write_text("## Fiche\n", encoding="utf-8")
+        assert set(self._pages(org_project)) == {"accueil", "nested", "sub-accueil", "fiche"}
 
     def test_logseq_mode_stays_flat(self, org_project):
         reader = LogseqReader(org_project, all_public=True)
@@ -187,6 +188,18 @@ class TestPageMetadata:
         (tmp_path / "Page.md").write_text("tags:: roman, [[science fiction]]\n- x\n", encoding="utf-8")
         page = next(LogseqReader(tmp_path, all_public=True).find_all())
         assert page.tags == ["roman", "science fiction"]
+
+    @pytest.mark.parametrize("tags", ["tags: [livre, \"règle\"]", "tags:\n  - livre\n  - règle", "tags: livre, règle"])
+    def test_front_matter_tags_and_title(self, tmp_path, tags):
+        page = self._page(tmp_path, f"---\ntitle: Le livre\n{tags}\nautre: x\n---\nTexte.\n", name="Page.md")
+        assert (page.title, page.tags, page.is_public) == ("Le livre", ["livre", "règle"], True)
+
+    def test_front_matter_noexport_is_private(self, tmp_path):
+        page = self._page(tmp_path, "---\ntags: [livre, noexport]\n---\nTexte.\n", name="Page.md")
+        assert page.is_public is False
+
+    def test_tags_outside_front_matter_ignored(self, tmp_path):
+        assert self._page(tmp_path, "Texte.\n\ntags: [noexport]\n", name="Page.md").tags == []
 
     def test_no_author_no_date(self, tmp_path):
         page = self._page(tmp_path, "Texte.\n")

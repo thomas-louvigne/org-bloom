@@ -519,3 +519,9 @@ class TestLogseqBlocks:
                     raw_content="* {{embed [[Boucle]]}}\n")
         result, _ = LinkResolver([page], home_slug="index").preprocess(page.raw_content, "org", "Boucle", page)
         assert result.count("[[file:boucle.html][Boucle]]") >= 1
+
+
+def test_markdown_asset_beside_pages():
+    out, assets = LinkResolver([], "index").preprocess_md("![Lugny](../assets/a.jpg) et [plan](../assets/b.pdf)")
+    assert out == "![Lugny](assets/a.jpg) et [plan](assets/b.pdf)"
+    assert assets == ["assets/a.jpg", "assets/b.pdf"]
