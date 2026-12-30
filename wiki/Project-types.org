@@ -2,7 +2,7 @@ org-bloom looks for a =logseq/= folder at the root of the project — unless =so
 
 | | Logseq graph (has =logseq/=) | Org-mode project (Emacs, org-roam, Orgamnesia) |
 |-+------------------------------+------------------------------------------------|
-| Pages read | =.org= and =.md= in =pages/= | =.org= and =.md= in =pages/= (in the folder itself when there is no =pages/=), *subfolders included* — except hidden ones (=.trash=, =.git=…), =assets/=, the journals and the output folder |
+| Pages read | =.org= and =.md= in =pages/= | =.org= and =.md= in =pages/=; without a =pages/= folder, =.org= in the whole project and =.md= only in =posts/=, =post/=, =page/= or a nested =pages/=; *subfolders included* — except hidden ones (=.trash=, =.git=…), =assets/=, the journals and the output folder |
 | Published | pages with =#+PUBLIC: true= (or =all_public = true=) | *every page*, except those with =#+PUBLIC: false= or =#+FILETAGS: :noexport:= (=all_public = false= restores the opt-in rule) |
 | =*= headlines | the deepest level becomes bullets, like Logseq (=org_listify_headings_from = "auto"=) | *real headings*, like an Emacs export (=org_listify_headings_from = false=) |
 | Title headline | kept | see below |
@@ -25,7 +25,7 @@ In an org-mode project, subfolders are read, except:
 - the journals folder (=journals/= or =daily/=), read as the blog instead;
 - the output folder, when it sits inside the project.
 
-When the project has no =pages/= folder, files named =README.md=, =CLAUDE.md= and =AGENTS.md= are not read either: they are about the project. Any other =.md= file, such as =CHANGELOG.md=, is published like a page.
+=.md= files anywhere else (=README.md=, =TODO.md=…) are not read: they are about the project. When there is a =pages/= folder at the root, only that one is read, so a =posts/= folder beside it is not.
 
 To leave out more folders or files, see [[Publishing-and-privacy][Publishing and privacy]].
 

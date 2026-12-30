@@ -4,7 +4,7 @@ org-bloom turns a folder of notes into a static website — HTML + CSS + vanilla
 
 | Works with      | What it reads                                                                                                          |
 |-----------------+------------------------------------------------------------------------------------------------------------------------|
-| *Emacs org-mode* | any folder of =.org= (and =.md=) files, subfolders included: =#+TITLE=, =#+DATE=, =#+AUTHOR=, =#+FILETAGS=, headline tags, timestamps, =:noexport:=, =file:= links… |
+| *Emacs org-mode* | any folder of =.org= files, subfolders included: =#+TITLE=, =#+DATE=, =#+AUTHOR=, =#+FILETAGS=, headline tags, timestamps, =:noexport:=, =file:= links… |
 | *org-roam*      | =id:= links (file and headline IDs), =daily/= notes as blog posts                                                      |
 | *Logseq*        | graphs in Org *or Markdown*: wiki links, =#tags=, =tags::=, journals, =logseq/config.edn= settings                     |
 | *[[https://github.com/thomas-louvigne/orgamnesia][Orgamnesia]]*    | its projects as is; or use org-bloom from Orgamnesia, as an extension: its Export button (=org-bloom build <project>=) |

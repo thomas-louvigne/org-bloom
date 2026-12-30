@@ -156,8 +156,12 @@ class TestOrgProject:
         reader = LogseqReader(root, all_public=True, logseq=False, excluded=[root / "_site"], **kwargs)
         return {p.slug: p for p in reader.find_all()}
 
-    def test_reads_org_and_markdown_files_in_subfolders(self, org_project):
-        (org_project / "sub" / "Fiche.md").write_text("## Fiche\n", encoding="utf-8")
+    @pytest.mark.parametrize("folder", ["page", "post", "posts", "sub/pages", "Posts/2026"])
+    def test_reads_markdown_in_page_and_post_folders_only(self, org_project, folder):
+        (org_project / folder).mkdir(parents=True)
+        (org_project / folder / "Fiche.md").write_text("## Fiche\n", encoding="utf-8")
+        (org_project / "TODO.md").write_text("Texte.\n", encoding="utf-8")
+        (org_project / "sub" / "Brouillon.md").write_text("Texte.\n", encoding="utf-8")
         assert set(self._pages(org_project)) == {"accueil", "nested", "sub-accueil", "fiche"}
 
     def test_readme_is_a_page_in_a_pages_folder(self, tmp_path):
@@ -180,6 +184,7 @@ class TestOrgProject:
 
 class TestPageMetadata:
     def _page(self, tmp_path, content, name="Page.org", **kwargs):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
         (tmp_path / name).write_text(content, encoding="utf-8")
         return next(LogseqReader(tmp_path, all_public=True, logseq=False, **kwargs).find_all())
 
@@ -196,15 +201,15 @@ class TestPageMetadata:
 
     @pytest.mark.parametrize("tags", ["tags: [livre, \"règle\"]", "tags:\n  - livre\n  - règle", "tags: livre, règle"])
     def test_front_matter_tags_and_title(self, tmp_path, tags):
-        page = self._page(tmp_path, f"---\ntitle: Le livre\n{tags}\nautre: x\n---\nTexte.\n", name="Page.md")
+        page = self._page(tmp_path, f"---\ntitle: Le livre\n{tags}\nautre: x\n---\nTexte.\n", name="pages/Page.md")
         assert (page.title, page.tags, page.is_public) == ("Le livre", ["livre", "règle"], True)
 
     def test_front_matter_noexport_is_private(self, tmp_path):
-        page = self._page(tmp_path, "---\ntags: [livre, noexport]\n---\nTexte.\n", name="Page.md")
+        page = self._page(tmp_path, "---\ntags: [livre, noexport]\n---\nTexte.\n", name="pages/Page.md")
         assert page.is_public is False
 
     def test_tags_outside_front_matter_ignored(self, tmp_path):
-        assert self._page(tmp_path, "Texte.\n\ntags: [noexport]\n", name="Page.md").tags == []
+        assert self._page(tmp_path, "Texte.\n\ntags: [noexport]\n", name="pages/Page.md").tags == []
 
     def test_no_author_no_date(self, tmp_path):
         page = self._page(tmp_path, "Texte.\n")

@@ -8,7 +8,8 @@ org-bloom ~/org ~/Sites/my-site
 
 =~/org= is read as an /org-mode project/ (it has no =logseq/= folder):
 
-- every =.org= and =.md= file is read, *subfolders included* — except hidden folders (=.git=…), =assets/=, the output folder, and =README.md=, =CLAUDE.md= and =AGENTS.md=;
+- every =.org= file is read, *subfolders included* — except hidden folders (=.git=…), =assets/= and the output folder;
+- =.md= files are read only in a =pages/= or =posts/= folder (or =page/=, =post/=);
 - if the folder has a =pages/= subfolder, only that one is read;
 - =*= headlines stay real headings, like an Emacs HTML export.
 
