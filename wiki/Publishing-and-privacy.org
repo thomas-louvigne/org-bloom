@@ -14,6 +14,7 @@ The =noexport= tag keeps a note out of the site, whatever the publishing mode:
 | Emacs org-mode, org-roam, Orgamnesia | =#+FILETAGS: :noexport:= | tag the headline: =* Brouillon :noexport:= — the headline and everything under it are left out |
 | Logseq, Org page | =#+filetags: :noexport:= (what Logseq writes when you add the =noexport= tag to the page) | same as Emacs: =* Brouillon :noexport:= |
 | Logseq, Markdown page | =tags:: noexport= in the first block (the page properties) | — |
+| Markdown page with a front matter | =tags: [noexport]= in the front matter | — |
 
 * Hiding folders and files
 

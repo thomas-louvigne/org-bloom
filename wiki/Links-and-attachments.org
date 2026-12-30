@@ -110,8 +110,18 @@ Images and attachments are copied into the site when a page links them:
 
 - Logseq style: =[[../assets/file.pdf]]=
 - org-mode style: =[[file:docs/guide.pdf]]=, files linked next to a page
+- Markdown style: =![photo](../assets/photo.jpg)=, =[the guide](../assets/guide.pdf)=
 
 =--check-assets= lists the assets that no page references.
+
+* Alerts in Markdown pages
+
+Alerts written as on GitHub or Codeberg (=NOTE=, =TIP=, =IMPORTANT=, =WARNING=, =CAUTION=) become a titled block, with the class =note=, =tip=… to style in your own CSS:
+
+#+BEGIN_SRC markdown
+> [!NOTE]
+> The garden is closed on Mondays.
+#+END_SRC
 
 * Image size and attributes
 
