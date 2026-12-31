@@ -3,6 +3,7 @@ Logseq block refs) into links Pandoc turns into the right HTML, and keeps
 track of the links that lead nowhere."""
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -11,6 +12,8 @@ from ..domain.org_syntax import pandoc_anchor, place_anchor
 from ..domain.page import Page, PageFormat
 from ..domain.video import is_video_file, video_embed, video_file_player
 from .embeds import expand_embeds
+from .html_transforms import insert_fragment
+from .includes import Seen, expand_includes
 from .page_syntax import SYNTAXES, URL_PREFIXES, Syntax
 from .site_index import SiteIndex
 
@@ -126,6 +129,16 @@ class LinkResolver:
         rewrite = _PageRewrite(self, SYNTAXES[fmt], source, page)
         return rewrite.run(content), rewrite.assets
 
+    def to_html(self, page: Page, convert: Callable[[str, PageFormat], str]) -> tuple[str, list[str]]:
+        """The page's links rewritten, then its HTML made by `convert`, the texts it
+        includes from pages of the other format converted apart and put in place."""
+        rewrite = _PageRewrite(self, SYNTAXES[page.format], page.title, page)
+        html = convert(rewrite.run(page.raw_content), page.format)
+        # In the order they were met: an included text comes before those inside it
+        for marker, (fmt, text) in rewrite.fragments.items():
+            html = insert_fragment(html, marker, convert(text, fmt))
+        return html, rewrite.assets
+
 
 class _PageRewrite:
     """The rewriting of one page: `source` names it in the reports, `page`
@@ -138,11 +151,28 @@ class _PageRewrite:
         self._source = source
         self._page = page
         self.assets: list[str] = []
+        # Included texts of the other format, by the marker standing for each.
+        self.fragments: dict[str, tuple[PageFormat, str]] = {}
 
     def run(self, content: str) -> str:
+        return self._rewrite(self._syntax.clean(content), None, 0)
+
+    def _other_format(self, page: Page, text: str, seen: Seen, level: int) -> str:
+        """The text of `page`, rewritten as it is in its own format: a marker stands for it."""
+        marker = f"OrgBloomInclude{len(self.fragments)}End"
+        self.fragments[marker] = (page.format, "")  # its place, before the includes in it
+        inner = _PageRewrite(self._resolver, SYNTAXES[page.format], self._source, page)
+        inner.assets, inner.fragments = self.assets, self.fragments
+        self.fragments[marker] = (page.format, inner._rewrite(text, seen, level))
+        return marker
+
+    def _rewrite(self, content: str, seen: Seen | None, level: int) -> str:
+        """The links of cleaned content; `seen` and `level`: see expand_includes."""
         syntax = self._syntax
-        content = syntax.clean(content)
+        # Again after the embeds: an embedded block may hold an include
+        content = expand_includes(content, syntax, self._index, self._page, self._broken, self._other_format, seen, level)
         content = expand_embeds(content, syntax, self._index)
+        content = expand_includes(content, syntax, self._index, self._page, self._broken, self._other_format, seen, level)
         # Videos first: their URL must not become a plain link below.
         content = _VIDEO_MACRO.sub(self._video_macro, content)
         content = _BARE_URL_LINK.sub(self._video_link, content)

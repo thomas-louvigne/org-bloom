@@ -143,7 +143,7 @@ def target_anchor(name: str) -> str:
 def _targets(content: str) -> dict[str, str]:
     """Anchor of every `<<target>>` and `<<<radio target>>>`, keyed by its folded name."""
     anchors: dict[str, str] = {}
-    for line, in_block in _lines(content):
+    for line, in_block in block_lines(content):
         if not in_block:
             for m in _TARGET.finditer(line):
                 name = m.group(1) or m.group(2)
@@ -151,7 +151,7 @@ def _targets(content: str) -> dict[str, str]:
     return anchors
 
 
-def _lines(content: str) -> Iterator[tuple[str, bool]]:
+def block_lines(content: str) -> Iterator[tuple[str, bool]]:
     """Each line of `content` (with its newline) and whether it belongs to a
     #+BEGIN_…/#+END_… block, where `<<…>>` is code, not a target."""
     in_block = False
@@ -172,7 +172,7 @@ def expand_targets(content: str) -> str:
         span = f'@@html:<span id="{target_anchor(name)}"></span>@@'
         return span + name if m.group(1) else span
 
-    return "".join(line if in_block else _TARGET.sub(anchor, line) for line, in_block in _lines(content))
+    return "".join(line if in_block else _TARGET.sub(anchor, line) for line, in_block in block_lines(content))
 
 
 def place_anchor(content: str, place: str) -> str | None:
@@ -189,6 +189,23 @@ def place_anchor(content: str, place: str) -> str | None:
     if place.startswith("*"):
         return by_title.get(_headline_key(place[1:]))
     return _targets(content).get(_fold(place)) or by_title.get(_headline_key(place))
+
+
+def same_title(a: str, b: str) -> bool:
+    """Whether two headline titles are the same: case, accents and cookies ignored."""
+    return _headline_key(a) == _headline_key(b)
+
+
+def org_section(content: str, place: str) -> str | None:
+    """The headline an org search option names (`*Headline`, `#custom-id`, or a
+    bare title), with all that is under it. None when the page exports no such headline."""
+    custom = property_anchors(content)[1].get(place[1:]) if place.startswith("#") else None
+    lines = content.splitlines(keepends=True)
+    for h in exported_headlines(content):
+        if (h.anchor == custom) if place.startswith("#") else same_title(h.title, place.removeprefix("*")):
+            end = next((j for j in range(h.line + 1, len(lines)) if 0 < headline_level(lines[j]) <= h.level), len(lines))
+            return "".join(lines[h.line:end])
+    return None
 
 
 def property_anchors(content: str) -> tuple[dict[str, str], dict[str, str]]:

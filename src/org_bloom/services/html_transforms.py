@@ -1,5 +1,6 @@
 """Post-processing applied to Pandoc's HTML output, page by page."""
 
+import itertools
 import re
 from collections.abc import Callable
 
@@ -10,6 +11,7 @@ from ..domain.page import PageFormat, SiteConfig
 from ..domain.paths import is_image, tag_href
 
 _SECTION_LEVEL_RE = re.compile(r"^level(\d+)$")
+_ID = re.compile(r'\bid="([^"]+)"')
 _HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 
 
@@ -23,10 +25,32 @@ def postprocess(html: str, fmt: PageFormat, config: SiteConfig) -> str:
     if config.tree_view:
         html = add_collapsible_tree(html)
     if fmt == "org":
-        html = link_headline_tags(html, config.tag_pages)
-        html = figure_attrs_to_img(html)
+        html = org_markup(html, config)
     html = format_timestamps(html, config.lang)
     return add_download_to_asset_links(html)
+
+
+def org_markup(html: str, config: SiteConfig) -> str:
+    """What Pandoc's HTML of an Org text needs, wherever it is shown."""
+    return figure_attrs_to_img(link_headline_tags(html, config.tag_pages))
+
+
+def insert_fragment(html: str, marker: str, fragment: str) -> str:
+    """Put `fragment`, converted apart, in place of the paragraph `marker`. Its ids
+    already in the page (a headline of the same name, footnotes) are changed."""
+    taken = set(_ID.findall(html))
+    if clashes := taken.intersection(_ID.findall(fragment)):
+        soup = BeautifulSoup(fragment, "html.parser")
+        used = taken | {t["id"] for t in soup.select("[id]")}
+        for old in clashes:
+            new = next(f"{old}-{n}" for n in itertools.count(1) if f"{old}-{n}" not in used)
+            used.add(new)
+            for tag in soup.find_all(id=old):
+                tag["id"] = new
+            for link in soup.find_all("a", href=f"#{old}"):
+                link["href"] = f"#{new}"
+        fragment = str(soup)
+    return html.replace(f"<p>{marker}</p>", fragment.strip())
 
 
 # ── Org-mode tags and timestamps ─────────────────────────────────────────────

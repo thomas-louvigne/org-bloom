@@ -4,10 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from ..domain.page import Page, SiteConfig
+from ..domain.page import Page, PageFormat, SiteConfig
 from ..domain.paths import slugify, static_site_folders
 from ..ports.interfaces import ContentConverter, PageRepository, SiteWriter
-from .html_transforms import postprocess
+from .html_transforms import org_markup, postprocess
 from .link_resolver import LinkResolver
 from .site_index import SiteIndex
 from .tag_index import collect_tags
@@ -92,8 +92,12 @@ class SiteBuilder:
         self.missing_files.extend(resolver.missing_files)
 
     def _convert_page(self, page: Page, resolver: LinkResolver, config: SiteConfig) -> str:
-        preprocessed, page.asset_filenames = resolver.preprocess(page.raw_content, page.format, page.title, page)
-        html = self._converter.convert(preprocessed, page.format)
+        def convert(content: str, fmt: PageFormat) -> str:
+            html = self._converter.convert(content, fmt)
+            # An Org text included in a Markdown page: postprocess() sees only the latter
+            return org_markup(html, config) if fmt == "org" and page.format != "org" else html
+
+        html, page.asset_filenames = resolver.to_html(page, convert)
         return postprocess(html, page.format, config)
 
     def _write_site(

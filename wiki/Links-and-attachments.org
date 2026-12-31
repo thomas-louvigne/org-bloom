@@ -59,6 +59,26 @@ The link leads to the block in its page: the block's headline in an Org page, th
 
 Only published blocks are shown: a block of a private page, or under a =:noexport:= or =COMMENT= headline, is not found. Its =((uuid))= stays as it is and =--check-links= reports it. Block properties (=id::=, =collapsed::=…) are not shown on the site.
 
+* Includes
+
+A line asking for the text of another page, or of one of its sections. The source page only says where to fetch it; org-bloom writes the text there at each build.
+
+| Syntax                                                       | Pages            | On the site                                  |
+|--------------------------------------------------------------+------------------+----------------------------------------------|
+| =#+INCLUDE: "Page.org"=                                      | Org              | the whole page, without its =#+TITLE:= and other keywords |
+| =#+INCLUDE: "Page.org::*Headline"=, =…::#custom-id"=         | Org              | that headline and all that is under it       |
+| =#+INCLUDE: "Page.org::*Headline" :only-contents t=          | Org              | the same, without the headline itself        |
+| =![[Page]]=                                                  | Org and Markdown | the whole page (as Obsidian writes it)       |
+| =![[Page#Headline]]=                                         | Org and Markdown | that headline and all that is under it       |
+
+- The include stands alone on its line. Within a text, =![[Page]]= becomes a link.
+- The headlines included are moved under the one the include is in (or to =:minlevel N=).
+- The path is relative to the page, as in Emacs; failing that, the page of that name.
+- An Org page can include a Markdown one (=#+INCLUDE: "Page.md"= or =![[Page]]=), and a Markdown page an Org one (=![[Page]]=): each text is converted in its own format.
+- A page, headline or =:lines= range that can't be included is left out, and =--check-links= reports it: a private page or a =:noexport:= headline is never published this way.
+- Includes inside an included text are followed, five levels deep at most; a page including itself stops there.
+- =#+INCLUDE: "script.py" src python= (a file that is no page, or a =src=, =example= or =export= block) is left to Pandoc.
+
 * Emacs equivalents
 
 Emacs (org-mode, no extra package) has no block references; it links to a place and includes text at export:
@@ -68,7 +88,7 @@ Emacs (org-mode, no extra package) has no block references; it links to a place 
 | =((uuid))=              | =[[id:uuid]]= (=:ID:= property, =org-id=), =[[file:page.org::*Headline]]=, =[[file:page.org::#custom-id]]=, =[[file:page.org::target]]= |
 | ={{embed ((uuid))}}=    | =#+INCLUDE: "page.org::*Headline"= (=:only-contents t=, =:minlevel=, =:lines=), applied at export |
 
-org-bloom follows all of these links (see the table at the top). =#+INCLUDE:= is not supported yet. The [[https://github.com/nobiot/org-transclusion][org-transclusion]] package shows included text live in Emacs, with =#+transclude: [[file:page.org::*Headline]]=.
+org-bloom follows all of these links (see the table at the top), and =#+INCLUDE:= (see above). The [[https://github.com/nobiot/org-transclusion][org-transclusion]] package shows included text live in Emacs, with =#+transclude: [[file:page.org::*Headline]]=.
 
 * org-roam IDs
 
