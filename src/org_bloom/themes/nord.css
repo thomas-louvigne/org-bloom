@@ -509,7 +509,8 @@ a:hover { color: var(--color-accent-hover); text-decoration: underline; }
   margin: 0;
 }
 .tree-view .page-body details > summary {
-  display: block;
+  /* Keeps a <p>'s bottom margin inside, so the drop line has no gap. */
+  display: flow-root;
   cursor: pointer;
 }
 .tree-view .page-body details > summary::-webkit-details-marker {
